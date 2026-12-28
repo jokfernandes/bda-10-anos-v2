@@ -3,7 +3,7 @@
 
 /* true: usa as fotos leves de assets/fotos, geradas pelo fluxo "Otimizar fotos".
    Se faltar alguma (MC recém-adicionado), a página busca a original no R2 sozinha. */
-const FOTOS_LOCAIS = false;
+const FOTOS_LOCAIS = true;
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

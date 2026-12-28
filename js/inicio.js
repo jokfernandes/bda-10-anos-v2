@@ -4,7 +4,6 @@
 /* ---------- Abertura: antes, no dia e depois do evento ----------
    Para ver os outros estados: index.html?data=2026-08-20 ou ?data=2026-08-29 */
 (function abertura() {
-  $('#ab-imagem').innerHTML = retrato(DATA[EVENTO.campeao], { alt: 'Arte oficial do trio Apollo, Jotapê e Negrote', grande: true, ansioso: true });
   const sim = new URLSearchParams(location.search).get('data');
   const agora = sim ? new Date(sim + 'T12:00:00') : new Date();
   const [a, m, d] = EVENTO.data.split('-').map(Number);
