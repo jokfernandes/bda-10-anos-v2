@@ -72,12 +72,13 @@ const Trios = (() => {
   abas.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mostrar(+b.dataset.i, true); });
 
   function radar(ms) {
-    const eixos = [['Batalhas', (m) => m.aproveitBatalhasTrio || 0], ['Rounds de trio', (m) => m.aproveitTrio || 0], ['Individuais', (m) => m.aproveitInd || 0], ['Participações', (m) => m.participacoesAniv || 0], ['Títulos', (m) => m.titulosAniv || 0]];
-    const max = eixos.map(([, f], i) => i < 3 ? 1 : Math.max(1, ...ms.map(f)));
+    /* o nome mais longo fica no topo, onde é centralizado e cabe em 320 px */
+    const eixos = [['Rounds de trio', (m) => m.aproveitTrio || 0], ['Batalhas', (m) => m.aproveitBatalhasTrio || 0], ['Participações', (m) => m.participacoesAniv || 0], ['Títulos', (m) => m.titulosAniv || 0], ['Individuais', (m) => m.aproveitInd || 0]];
+    const max = eixos.map(([, f], i) => i === 2 || i === 3 ? Math.max(1, ...ms.map(f)) : 1);
     const p = (i, r) => { const a = Math.PI * 2 * i / 5 - Math.PI / 2; return [(150 + Math.cos(a) * 100 * r).toFixed(1), (128 + Math.sin(a) * 100 * r).toFixed(1)]; };
     const pol = (f) => eixos.map((_, i) => p(i, f(i)).join()).join(' ');
     const anc = ['middle', 'start', 'middle', 'middle', 'end'];
-    return `<svg class="radar-svg" viewBox="-36 0 372 250" aria-hidden="true">${[.25, .5, .75, 1].map((r) => `<polygon points="${pol(() => r)}" fill="none" stroke="var(--borda)"/>`).join('')}
+    return `<svg class="radar-svg" viewBox="-62 -6 424 268" aria-hidden="true">${[.25, .5, .75, 1].map((r) => `<polygon points="${pol(() => r)}" fill="none" stroke="var(--borda)"/>`).join('')}
       ${eixos.map(([n], i) => { const [x, y] = p(i, 1), [lx, ly] = p(i, 1.13); return `<line x1="150" y1="128" x2="${x}" y2="${y}" stroke="var(--borda)"/><text x="${lx}" y="${+ly + (i === 2 || i === 3 ? 8 : 3)}" text-anchor="${anc[i]}">${n}</text>`; }).join('')}
       ${ms.map((m, k) => `<polygon class="serie-${k + 1}" points="${pol((i) => eixos[i][1](m) / max[i])}" fill="var(--c)" fill-opacity=".13" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}</svg>`;
   }
@@ -107,7 +108,7 @@ const Trios = (() => {
       <details class="radar" ${aberto ? 'open' : ''}><summary>Radar e placar do trio</summary><div class="radar-grade">${radar(ms)}${placar(ms)}</div></details>`;
     if (porAcao) {
       palco.classList.remove('troca'); void palco.offsetWidth; palco.classList.add('troca');
-      const aba = $('#aba-' + i); if (matchMedia('(max-width: 960px)').matches) abas.scrollTo({ left: aba.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' });
+      const aba = $('#aba-' + i); if (matchMedia('(max-width: 839.98px)').matches) abas.scrollTo({ left: aba.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' });
       history.replaceState(null, '', '#trio-' + (i + 1));
     }
   }
@@ -160,6 +161,8 @@ const Elenco = (() => {
 (function fama() {
   const z = (v) => v || 0, rounds = (m) => z(m.roundsTrioDisp) + z(m.roundsIndDisp);
   const por = (...fs) => (a, b) => { for (const f of fs) { const d = z(f(b)) - z(f(a)); if (d) return d; } return 0; };
+  /* Ranking por porcentagem só vale com amostra: o mínimo equivale a umas 6 batalhas ou 5 x1. Sem isso, 2 de 2 passava na frente de 11 de 12. */
+  const MIN = { batalhas: 6, trio: 12, ind: 5 };
   /* [aba, explicação, critério de desempate, filtro, ordem, valor, detalhe, número novo da BDA 10 Anos, texto do selo] */
   const vit = (n) => n === 1 ? ' vitória' : ' vitórias', de = (g, d) => (m) => `${m[g]} de ${m[d]}`;
   const R = [
@@ -168,9 +171,9 @@ const Elenco = (() => {
     ['Mais finais', 'Finais de aniversário, com título ou sem.', 'mais títulos', (m) => m.finaisAniv > 0, por((m) => m.finaisAniv, (m) => m.titulosAniv, (m) => m.vicesAniv), (m) => m.finaisAniv, null, 'finaisAniv'],
     ['Mais vices', 'Finais de aniversário sem o título.', 'mais finais', (m) => m.vicesAniv > 0, por((m) => m.vicesAniv, (m) => m.finaisAniv, (m) => m.titulosAniv), (m) => m.vicesAniv, null, 'vicesAniv'],
     ['Mais batalhas de trio', 'Batalhas de trio disputadas em aniversários.', 'mais vitórias', (m) => m.batalhasTrioDisp > 0, por((m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos, (m) => m.aproveitBatalhasTrio), (m) => m.batalhasTrioDisp, (m) => plural(m.batalhasTrioGanhos, 'vitória', 'vitórias'), 'batalhasTrioDisp'],
-    ['Vitórias em batalhas', 'Batalhas de trio vencidas sobre disputadas.', 'mais batalhas', (m) => m.batalhasTrioDisp > 0, por((m) => m.aproveitBatalhasTrio, (m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos), (m) => pct(m.aproveitBatalhasTrio), de('batalhasTrioGanhos', 'batalhasTrioDisp'), 'batalhasTrioGanhos', vit],
-    ['Rounds de trio vencidos', 'Rounds de trio vencidos sobre disputados.', 'mais rounds', (m) => m.roundsTrioDisp > 0, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), de('roundsTrioGanhos', 'roundsTrioDisp'), 'roundsTrioGanhos', vit],
-    ['Rounds individuais vencidos', 'Rounds individuais vencidos sobre disputados.', 'mais rounds', (m) => m.roundsIndDisp > 0, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), de('roundsIndGanhos', 'roundsIndDisp'), 'roundsIndGanhos', vit]
+    ['Vitórias em batalhas', `Vitórias sobre batalhas disputadas, com no mínimo ${MIN.batalhas} batalhas.`, 'mais batalhas', (m) => m.batalhasTrioDisp >= MIN.batalhas, por((m) => m.aproveitBatalhasTrio, (m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos), (m) => pct(m.aproveitBatalhasTrio), de('batalhasTrioGanhos', 'batalhasTrioDisp'), 'batalhasTrioGanhos', vit],
+    ['Rounds de trio vencidos', `Vitórias sobre rounds de trio disputados, com no mínimo ${MIN.trio} rounds.`, 'mais rounds', (m) => m.roundsTrioDisp >= MIN.trio, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), de('roundsTrioGanhos', 'roundsTrioDisp'), 'roundsTrioGanhos', vit],
+    ['Rounds individuais vencidos', `Vitórias sobre rounds individuais disputados, com no mínimo ${MIN.ind} rounds.`, 'mais rounds', (m) => m.roundsIndDisp >= MIN.ind, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), de('roundsIndGanhos', 'roundsIndDisp'), 'roundsIndGanhos', vit]
   ];
   const abas = $('#fama-abas'), corpo = $('#fama-corpo');
   abas.innerHTML = R.map(([n], i) => `<button type="button" role="tab" id="fama-${i}" aria-controls="fama-corpo">${n}</button>`).join('');
@@ -187,7 +190,7 @@ const Elenco = (() => {
           <span class="primeiro-valor num"><b>${val(p)}</b>${det ? `<small>${det(p)}</small>` : ''}${selo(p)}</span></span></a>
       <ol class="fama-lista num ${det ? 'com-det' : ''} ${k10 ? '' : 'sem-selo'}" start="2">${resto.map((m, k) => `<li class="mini"><a href="#mc-${m.slug}"><span class="pos">${k + 2}</span>${retrato(m)}<span class="quem"><strong>${esc(m.nome)}</strong><span>${UF[m.estado]}</span></span><span class="trilho" aria-hidden="true"><i style="--v:${num(m) / max}"></i></span><b>${val(m)}</b>${det ? `<small>${det(m)}</small>` : ''}${k10 ? `<span class="novo">${selo10(m.d10[k10])}</span>` : ''}${I.prox}</a></li>`).join('')}</ol>`;
     if (acao) { corpo.classList.remove('troca'); void corpo.offsetWidth; corpo.classList.add('troca'); }
-    if (acao && matchMedia('(max-width: 960px)').matches) { const b = $('#fama-' + i); abas.scrollTo({ left: b.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' }); }
+    if (acao && matchMedia('(max-width: 839.98px)').matches) { const b = $('#fama-' + i); abas.scrollTo({ left: b.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' }); }
   }
   abas.onclick = (e) => { const b = e.target.closest('button'); if (b) mostrar(+b.id.slice(5), true); };
   mostrar(0);
@@ -267,7 +270,7 @@ if ('IntersectionObserver' in window) {
 (function apresentacao() {
   const d = $('#apresenta'), cx = $('.apresenta-palco', d), barra = $('.trilho i', d), pausa = $('[data-pausa]', d);
   let i = 0, vez = 0, tempo = 0, parado = false, raf = 0, antes = 0;
-  const cel = () => matchMedia('(max-width: 720px)').matches, dura = () => cel() ? 4500 : 10000;
+  const cel = () => matchMedia('(max-width: 599.98px)').matches, dura = () => cel() ? 4500 : 10000;
   function pintar() {
     const ms = podio(DATA[i].mcs);
     $('h2', d).textContent = nomesTrio(DATA[i]);

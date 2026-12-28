@@ -20,8 +20,10 @@ Se o endereço mudar, troque `bda-10-anos-v2` nas tags `canonical` e `og:` das t
 | `js/inicio.js` | Trios, elenco, Hall da Fama, comparador e apresentação |
 | `js/tierlist.js`, `js/batalha.js` | Os jogos |
 | `js/imagem.js` | Imagens para compartilhar (canvas) e arrastar com toque |
-| `css/base.css` | Tokens de cor, tipo, espaço e movimento, e os componentes comuns |
-| `docs/DESIGN.md` | As decisões de design e as regras para mexer |
+| `css/tokens.css` | Fontes, cores, espaços, cantos, sombras, tamanhos e tempos. Mude aqui e o site inteiro muda |
+| `css/base.css` | Os componentes comuns das três páginas |
+| `DESIGN.md` | As regras de design. Leia antes de mexer em qualquer página |
+| `ferramentas/` | Auditor de tokens e revisão visual com fotos |
 | `docs/pos-evento.md` | Como a BDA 10 Anos entra nas estatísticas e o que ainda falta |
 
 Topo, barra do celular e rodapé se repetem nas três páginas HTML: ao mudar um, mude nos três.
@@ -31,6 +33,15 @@ Topo, barra do celular e rodapé se repetem nas três páginas HTML: ao mudar um
 1. Edite a linha dele em `js/dados.js`. Estreante usa `null` nos rounds, nunca `0`.
 2. Rode `node testes/validar.mjs`.
 3. Envie para a `main`. Se a foto for nova, o fluxo **Otimizar fotos** baixa do R2 e gera as versões leves. Para trocar uma foto que já existe, rode o fluxo pela aba Actions com a opção de refazer todas.
+
+## Mudar o visual
+
+1. Leia `DESIGN.md`.
+2. `node ferramentas/tokens.mjs` (com `--corrigir` ele troca valores soltos por tokens).
+3. `pip install playwright && playwright install chromium`, só na primeira vez.
+4. `python3 ferramentas/revisar.py` e abra `revisao/index.html`.
+
+O GitHub faz a mesma revisão a cada envio: aba Actions > **Revisão visual** > arquivo `fotos`.
 
 ## Links diretos
 

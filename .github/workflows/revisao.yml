@@ -1,0 +1,26 @@
+name: Revisão visual
+on:
+  push:
+    paths: ['**.html', 'css/**', 'js/**', 'ferramentas/**', 'testes/**', '.github/workflows/revisao.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: revisao, cancel-in-progress: true }
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tokens
+        run: node ferramentas/tokens.mjs
+      - name: Dados e chave
+        run: node testes/validar.mjs
+      - name: Abrir, fotografar e medir
+        run: |
+          pip install playwright
+          python3 ferramentas/revisar.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos, path: revisao, retention-days: 14 }
