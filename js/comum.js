@@ -36,7 +36,9 @@ const I = {
 };
 
 const UF = { AM: 'Amazonas', BA: 'Bahia', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', PE: 'Pernambuco', PR: 'Paraná', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', SC: 'Santa Catarina', SP: 'São Paulo' };
+somarEvento(DATA, EVENTO);
 const MCS = DATA.flatMap((t, i) => t.mcs.map((m) => Object.assign(m, { iTrio: i })));
+const MAIS_TITULOS = Math.max(...MCS.map((m) => m.titulosAniv));
 const mcPorSlug = (s) => MCS.find((m) => m.slug === s);
 const lista = (n) => n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1];
 
@@ -77,11 +79,17 @@ const taxa = (g, d) => d ? g / d : null;
 const pct = (v) => v == null ? '–' : Math.round(v * 100) + '%';
 function somaTrio(t, g, d) {
   const ms = t.mcs.filter((m) => m[d] != null && m[g] != null);
-  return [ms.reduce((a, m) => a + m[g], 0), ms.reduce((a, m) => a + m[d], 0)];
+  return ms.length ? [ms.reduce((a, m) => a + m[g], 0), ms.reduce((a, m) => a + m[d], 0)] : [null, null];
 }
-function medida(rotulo, g, d, unidade) {
+/* Selo do que é novo: "+1" em brasa. Quem usa leitor de tela ouve "mais 1 na BDA 10 Anos". */
+const selo10 = (n, txt = '') => n ? `<span class="n10" title="Aconteceu na BDA 10 Anos"><span aria-hidden="true">+${n}${txt}</span><span class="so-leitor">, sendo mais ${n}${txt} na BDA 10 Anos</span></span>` : '';
+const legenda10 = (rounds) => `<p class="legenda10"><span class="n10" aria-hidden="true">+1</span><span>Aconteceu na BDA 10 Anos e já está somado.${rounds ? ' Os rounds ainda vão até a edição de 9 anos.' : ''}</span></p>`;
+const quatro = (m) => `<dl class="grade-num num">${[['Participações', 'participacoesAniv'], ['Títulos', 'titulosAniv'], ['Vices', 'vicesAniv'], ['Finais', 'finaisAniv']].map(([n, k]) => `<div><dt>${n}</dt><dd>${m[k]}${selo10(m.d10[k])}</dd></div>`).join('')}</dl>`;
+/* batalhas: "+4 vitórias em 4", ou "+1 batalha" para quem não venceu nenhuma */
+const seloBatalhas = (g, d) => g ? selo10(g, `${g === 1 ? ' vitória' : ' vitórias'} em ${d}`) : selo10(d, d === 1 ? ' batalha' : ' batalhas');
+function medida(rotulo, g, d, unidade, selo = '') {
   const v = taxa(g, d);
-  return `<div class="medida"><span>${rotulo}</span><span>${v == null ? '<small>sem disputa</small>' : `<b>${pct(v)}</b><small class="num">${g} de ${d} ${unidade}</small>`}</span><div class="trilho" aria-hidden="true"><i style="--v:${v || 0}"></i></div></div>`;
+  return `<div class="medida"><span class="medida-nome">${rotulo}${selo}</span><span>${v == null ? `<small>${d == null ? 'sem registro' : 'sem disputa'}</small>` : `<b>${pct(v)}</b><small class="num">${g} de ${d} ${unidade}</small>`}</span><div class="trilho" aria-hidden="true"><i style="--v:${v || 0}"></i></div></div>`;
 }
 function marcasDe(m) {
   const o = [];
@@ -219,8 +227,7 @@ const Ficha = (() => {
   let d, atual;
   function html(m) {
     const cs = m.cardStats || {}, t = DATA[m.iTrio];
-    const conq = [...(m.titulosUnicos || []).map((x) => x.replace(/^(\d+)x\s/, '$1 ')), cs.campeaoEstadual && plural(cs.campeaoEstadual, 'título estadual', 'títulos estaduais'), cs.campeaoNacional && plural(cs.campeaoNacional, 'título nacional', 'títulos nacionais'), m.maiorCampeaoAniversarios && 'Maior campeão de aniversários até a edição de 9 anos'].filter(Boolean);
-    const numeros = (o) => `<dl class="grade-num num">${o.map(([k, v]) => `<div><dt>${k}</dt><dd>${v ?? 0}</dd></div>`).join('')}</dl>`;
+    const conq = [...(m.titulosUnicos || []).map((x) => x.replace(/^(\d+)x\s/, '$1 ')), cs.campeaoEstadual && plural(cs.campeaoEstadual, 'título estadual', 'títulos estaduais'), cs.campeaoNacional && plural(cs.campeaoNacional, 'título nacional', 'títulos nacionais'), m.titulosAniv === MAIS_TITULOS && `Maior campeão de aniversários, com ${m.titulosAniv} títulos`].filter(Boolean);
     return `<div class="ficha-barra"><p>${esc(t.trio)}</p><div>
         <button class="icone" type="button" data-vai="-1" aria-label="MC anterior">${I.ant}</button><button class="icone" type="button" data-vai="1" aria-label="Próximo MC">${I.prox}</button>
         <button class="icone" type="button" data-copia aria-label="Copiar link desta ficha">${I.elo}</button><button class="icone" type="button" data-fecha aria-label="Fechar ficha">${I.x}</button></div></div>
@@ -228,10 +235,9 @@ const Ficha = (() => {
         <a class="btn" href="index.html#comparar=${m.slug}" data-link>Comparar ${esc(m.nome)}</a>
         <a class="btn" href="index.html#trio-${m.iTrio + 1}" data-link>Ver o trio</a></div>
       <div><h2 id="ficha-nome" tabindex="-1">${esc(m.nome)}</h2><p class="estado">${UF[m.estado]}</p>${marcas(m)}
-        ${numeros([['Participações', m.participacoesAniv], ['Títulos', m.titulosAniv], ['Vices', m.vicesAniv], ['Finais', m.finaisAniv]])}
-        <p class="nota" style="margin-top:12px">Edições de aniversário, até a de 9 anos.</p>
-        ${m.estreante ? `<h3>Rounds e batalhas</h3><p class="nota">Estreou na edição de 10 anos, então ainda não tem histórico de rounds.</p>`
-        : `<h3>Aproveitamento</h3><div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, 'batalhas')}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, 'rounds')}${medida('Rounds individuais', m.roundsIndGanhos, m.roundsIndDisp, 'rounds')}</div>`}
+        ${quatro(m)}
+        <div style="margin-top:14px">${legenda10(true)}</div>
+        <h3>Aproveitamento</h3><div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, 'batalhas', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, 'rounds')}${medida('Rounds individuais', m.roundsIndGanhos, m.roundsIndDisp, 'rounds')}</div>
         <h3>Na Aldeia semanal</h3><p>${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
         ${conq.length ? `<h3>Outras conquistas</h3><ul class="conquistas">${conq.map((c) => `<li><i class="losango" aria-hidden="true"></i>${esc(c)}</li>`).join('')}</ul>` : ''}
       </div></div>`;

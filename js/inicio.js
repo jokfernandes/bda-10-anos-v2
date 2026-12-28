@@ -31,9 +31,10 @@ function carta(m, { aberta = false, link = false, linha = '', ansioso = false } 
     <button type="button" class="carta-abre" aria-expanded="${aberta}" aria-controls="${id}">${topo}<span class="carta-dica"><span>${aberta ? 'Fechar números' : 'Ver números e vídeo'}</span><i>${I.baixo}</i></span></button>
     <div class="carta-dentro" id="${id}" ${aberta ? '' : 'inert'}><div><div class="carta-corpo">
       ${ms.length > 1 ? marcas(m, 9, 1) : ''}${conq.length ? `<p class="carta-conq">Também tem ${esc(lista(conq))}.</p>` : ''}
-      <dl class="grade-num num">${[['Participações', m.participacoesAniv], ['Títulos', m.titulosAniv], ['Vices', m.vicesAniv], ['Finais', m.finaisAniv]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v ?? 0}</dd></div>`).join('')}</dl>
-      ${m.estreante ? '<p class="nota">Estreou na edição de 10 anos, então ainda não tem histórico de rounds.</p>' : `<div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, '')}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, '')}${medida('Individuais', m.roundsIndGanhos, m.roundsIndDisp, '')}</div>`}
-      <p class="nota">Aniversários até o de 9 anos. Na Aldeia semanal: ${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
+      ${quatro(m)}
+      <div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, '', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, '')}${medida('Individuais', m.roundsIndGanhos, m.roundsIndDisp, '')}</div>
+      ${legenda10(true)}
+      <p class="nota">Na Aldeia semanal: ${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
       ${blocoVideo(m)}<a class="btn" href="#mc-${m.slug}">Ficha completa</a></div></div></div></div></div></article>`;
 }
 function virar(el, abrir = !el.classList.contains('aberta'), festa = true) {
@@ -81,17 +82,18 @@ const Trios = (() => {
       ${ms.map((m, k) => `<polygon class="serie-${k + 1}" points="${pol((i) => eixos[i][1](m) / max[i])}" fill="var(--c)" fill-opacity=".13" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}</svg>`;
   }
   function placar(ms) {
-    const linhas = [['Participações', (m) => m.participacoesAniv || 0], ['Títulos', (m) => m.titulosAniv || 0], ['Vices', (m) => m.vicesAniv || 0], ['Batalhas de trio', (m) => m.batalhasTrioDisp || 0],
+    const linhas = [['Participações', (m) => m.participacoesAniv, String, 'participacoesAniv'], ['Títulos', (m) => m.titulosAniv, String, 'titulosAniv'], ['Vices', (m) => m.vicesAniv, String, 'vicesAniv'], ['Batalhas de trio', (m) => m.batalhasTrioDisp, String, 'batalhasTrioDisp'],
       ['Aproveitamento em batalhas', (m) => taxa(m.batalhasTrioGanhos, m.batalhasTrioDisp), pct], ['Aproveitamento em rounds de trio', (m) => taxa(m.roundsTrioGanhos, m.roundsTrioDisp), pct], ['Aproveitamento individual', (m) => taxa(m.roundsIndGanhos, m.roundsIndDisp), pct]];
-    return `<table class="placar num"><caption class="so-leitor">Números de cada MC do trio em edições de aniversário</caption><thead><tr><th scope="col"><span class="so-leitor">Número</span></th>${ms.map((m, k) => `<th scope="col" class="serie-${k + 1}">${esc(m.nome)}<i></i></th>`).join('')}</tr></thead><tbody>${linhas.map(([n, f, fmt = String]) => {
+    return `<table class="placar num"><caption class="so-leitor">Números de cada MC do trio em edições de aniversário</caption><thead><tr><th scope="col"><span class="so-leitor">Número</span></th>${ms.map((m, k) => `<th scope="col" class="serie-${k + 1}">${esc(m.nome)}<i></i></th>`).join('')}</tr></thead><tbody>${linhas.map(([n, f, fmt = String, k]) => {
       const v = ms.map(f), mx = Math.max(...v.map((x) => x || 0));
-      return `<tr><th scope="row">${n}</th>${v.map((x) => `<td class="${mx && x === mx ? 'melhor' : ''}">${fmt(x)}</td>`).join('')}</tr>`;
+      return `<tr><th scope="row">${n}</th>${v.map((x, i) => `<td class="${mx && x === mx ? 'melhor' : ''}">${k ? selo10(ms[i].d10[k]) : ''}${fmt(x)}</td>`).join('')}</tr>`;
     }).join('')}</tbody></table>`;
   }
   function mostrar(i, porAcao) {
     atual = i;
     const t = DATA[i], ms = podio(t.mcs), c = campanha(i);
     const b = somaTrio(t, 'batalhasTrioGanhos', 'batalhasTrioDisp'), r = somaTrio(t, 'roundsTrioGanhos', 'roundsTrioDisp'), n = somaTrio(t, 'roundsIndGanhos', 'roundsIndDisp');
+    const soma10 = (k) => t.mcs.reduce((a, m) => a + m.d10[k], 0);
     const vs = [taxa(...r), taxa(...n)].filter((v) => v != null), media = vs.length ? vs.reduce((x, y) => x + y, 0) / vs.length : 0;
     const selo = media >= .65 ? 'Trio dominante' : media >= .45 ? 'Trio em ascensão' : '';
     const aberto = $('details', palco) && $('details', palco).open;
@@ -100,9 +102,9 @@ const Trios = (() => {
     palco.innerHTML = `<div class="cena" aria-hidden="true"><img src="${esc(foto(t))}" alt="" width="960" height="769"></div><div class="palco-topo"><div><h3>${esc(nomesTrio(t))}</h3><p class="${c.campeao ? 'campeao' : ''}"><b>${c.titulo}.</b> ${esc(c.texto)}</p></div>
         <div class="palco-passo"><button type="button" class="btn" data-todos aria-pressed="${abertos}">${abertos ? 'Fechar os três' : 'Abrir os três'}</button><button class="icone" type="button" data-p="-1" aria-label="Trio anterior">${I.ant}</button><button class="icone" type="button" data-p="1" aria-label="Próximo trio">${I.prox}</button></div></div>
       <div class="podio">${ms.map((m) => carta(m, { aberta: abertos, ansioso: porAcao })).join('')}</div>
-      ${b[1] ? `<div class="palco-medidas">${medida('Batalhas de trio', ...b, 'somadas')}${medida('Rounds de trio', ...r, 'somados')}${medida('Rounds individuais', ...n, 'somados')}</div>${selo ? `<p class="selo"><i class="losango" aria-hidden="true"></i>${selo}</p>` : ''}
-      <details class="radar" ${aberto ? 'open' : ''}><summary>Radar e placar do trio</summary><div class="radar-grade">${radar(ms)}${placar(ms)}</div></details>`
-      : '<p class="palco-medidas nota" style="display:block">Os três estrearam na edição de 10 anos, então ainda não há histórico de batalhas para somar.</p>'}`;
+      <div class="palco-medidas">${medida('Batalhas de trio', ...b, 'somadas', seloBatalhas(soma10('batalhasTrioGanhos'), soma10('batalhasTrioDisp')))}${medida('Rounds de trio', ...r, 'somados')}${medida('Rounds individuais', ...n, 'somados')}</div>
+      <div class="palco-pe">${selo ? `<p class="selo"><i class="losango" aria-hidden="true"></i>${selo}</p>` : ''}${legenda10(true)}</div>
+      <details class="radar" ${aberto ? 'open' : ''}><summary>Radar e placar do trio</summary><div class="radar-grade">${radar(ms)}${placar(ms)}</div></details>`;
     if (porAcao) {
       palco.classList.remove('troca'); void palco.offsetWidth; palco.classList.add('troca');
       const aba = $('#aba-' + i); if (matchMedia('(max-width: 960px)').matches) abas.scrollTo({ left: aba.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' });
@@ -133,16 +135,16 @@ const Elenco = (() => {
 (function elenco() {
   const grade = $('#elenco-grade'), uf = $('#f-uf'), ordem = $('#f-ordem'), tags = $('#elenco-tags'), mais = $('#elenco-mais');
   const T = { ouro: (m) => lendario(m) || m.iTrio === EVENTO.campeao, estreia: (m) => m.estreante, rua: (m) => m.seletivaRua };
-  const O = { trio: [null], nome: [null], titulos: [(m) => m.titulosAniv || 0, (v) => plural(v, 'título', 'títulos')], participacoes: [(m) => m.participacoesAniv || 0, (v) => plural(v, 'participação', 'participações')], batalhas: [(m) => taxa(m.batalhasTrioGanhos, m.batalhasTrioDisp), (v) => v == null ? 'sem disputa' : pct(v) + ' das batalhas'], semanal: [(m) => (m.cardStats || {}).campeaoBDA || 0, (v) => plural(v, 'título semanal', 'títulos semanais')] };
+  const O = { trio: [null], nome: [null], titulos: [(m) => m.titulosAniv || 0, (v) => plural(v, 'título', 'títulos'), 'titulosAniv'], participacoes: [(m) => m.participacoesAniv || 0, (v) => plural(v, 'participação', 'participações'), 'participacoesAniv'], batalhas: [(m) => taxa(m.batalhasTrioGanhos, m.batalhasTrioDisp), (v) => v == null ? 'sem disputa' : pct(v) + ' das batalhas'], semanal: [(m) => (m.cardStats || {}).campeaoBDA || 0, (v) => plural(v, 'título semanal', 'títulos semanais')] };
   uf.insertAdjacentHTML('beforeend', [...new Set(MCS.map((m) => m.estado))].sort((a, b) => UF[a].localeCompare(UF[b])).map((s) => `<option value="${s}">${UF[s]} (${MCS.filter((m) => m.estado === s).length})</option>`).join(''));
   let tag = '', tudo = false;
   function pintar() {
-    const [f, fmt] = O[ordem.value];
+    const [f, fmt, k10] = O[ordem.value];
     let l = MCS.filter((m) => (!tag || T[tag](m)) && (!uf.value || m.estado === uf.value));
     if (ordem.value === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome)); else if (f) l.sort((a, b) => (f(b) ?? -1) - (f(a) ?? -1));
     const corte = !tudo && !tag && !uf.value && l.length > 16, n = l.length;
     if (corte) l = l.slice(0, 16);
-    grade.innerHTML = l.map((m) => `<li>${carta(m, { link: true, linha: f ? fmt(f(m)) : '' })}</li>`).join('') || '<li class="vazio" style="grid-column:1/-1">Nenhum MC com esses filtros.<br><button type="button" class="btn" id="elenco-limpa">Limpar filtros</button></li>';
+    grade.innerHTML = l.map((m) => `<li>${carta(m, { link: true, linha: f ? fmt(f(m)) + (k10 ? selo10(m.d10[k10]) : '') : '' })}</li>`).join('') || '<li class="vazio" style="grid-column:1/-1">Nenhum MC com esses filtros.<br><button type="button" class="btn" id="elenco-limpa">Limpar filtros</button></li>';
     mais.parentNode.hidden = !corte;
     $('#elenco-status').textContent = plural(n, 'MC encontrado', 'MCs encontrados');
     $$('button', tags).forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tag));
@@ -154,31 +156,37 @@ const Elenco = (() => {
   pintar();
 })();
 
-/* ---------- Hall da Fama: oito rankings, mesmos critérios de desempate de sempre ---------- */
+/* ---------- Hall da Fama: oito rankings, mesma ordem e desempate da primeira versão ---------- */
 (function fama() {
   const z = (v) => v || 0, rounds = (m) => z(m.roundsTrioDisp) + z(m.roundsIndDisp);
   const por = (...fs) => (a, b) => { for (const f of fs) { const d = z(f(b)) - z(f(a)); if (d) return d; } return 0; };
-  const frac = (g, d) => (m) => `<small class="num">${m[g]} de ${m[d]}</small>`;
+  /* [aba, explicação, critério de desempate, filtro, ordem, valor, detalhe, número novo da BDA 10 Anos, texto do selo] */
+  const vit = (n) => n === 1 ? ' vitória' : ' vitórias', de = (g, d) => (m) => `${m[g]} de ${m[d]}`;
   const R = [
-    ['Mais títulos', 'Títulos em edições de aniversário.', (m) => m.titulosAniv != null, por((m) => m.titulosAniv, (m) => m.participacoesAniv, rounds), (m) => m.titulosAniv],
-    ['Mais participações', 'Edições de aniversário disputadas.', (m) => m.participacoesAniv != null, por((m) => m.participacoesAniv, (m) => m.titulosAniv, rounds), (m) => m.participacoesAniv],
-    ['Mais finais', 'Finais de aniversário, com título ou sem.', (m) => m.finaisAniv > 0, por((m) => m.finaisAniv, (m) => m.titulosAniv, (m) => m.vicesAniv), (m) => m.finaisAniv],
-    ['Mais vices', 'Finais de aniversário sem o título.', (m) => m.vicesAniv > 0, por((m) => m.vicesAniv, (m) => m.finaisAniv, (m) => m.titulosAniv), (m) => m.vicesAniv],
-    ['Mais batalhas de trio', 'Batalhas de trio disputadas em aniversários.', (m) => m.batalhasTrioDisp != null, por((m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos, (m) => m.aproveitBatalhasTrio), (m) => m.batalhasTrioDisp, (m) => `<small>${plural(m.batalhasTrioGanhos, 'vitória', 'vitórias')}</small>`],
-    ['Aproveitamento em batalhas', 'Batalhas de trio vencidas sobre disputadas.', (m) => m.batalhasTrioDisp > 0, por((m) => m.aproveitBatalhasTrio, (m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos), (m) => pct(m.aproveitBatalhasTrio), frac('batalhasTrioGanhos', 'batalhasTrioDisp')],
-    ['Aproveitamento em rounds de trio', 'Rounds de trio vencidos sobre disputados.', (m) => m.roundsTrioDisp > 0, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), frac('roundsTrioGanhos', 'roundsTrioDisp')],
-    ['Aproveitamento individual', 'Rounds individuais vencidos sobre disputados.', (m) => m.roundsIndDisp > 0, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), frac('roundsIndGanhos', 'roundsIndDisp')]
+    ['Mais títulos', 'Títulos em edições de aniversário.', 'mais participações', (m) => m.titulosAniv > 0, por((m) => m.titulosAniv, (m) => m.participacoesAniv, rounds), (m) => m.titulosAniv, null, 'titulosAniv'],
+    ['Mais participações', 'Edições de aniversário disputadas.', 'mais títulos', (m) => m.participacoesAniv > 0, por((m) => m.participacoesAniv, (m) => m.titulosAniv, rounds), (m) => m.participacoesAniv, null, 'participacoesAniv'],
+    ['Mais finais', 'Finais de aniversário, com título ou sem.', 'mais títulos', (m) => m.finaisAniv > 0, por((m) => m.finaisAniv, (m) => m.titulosAniv, (m) => m.vicesAniv), (m) => m.finaisAniv, null, 'finaisAniv'],
+    ['Mais vices', 'Finais de aniversário sem o título.', 'mais finais', (m) => m.vicesAniv > 0, por((m) => m.vicesAniv, (m) => m.finaisAniv, (m) => m.titulosAniv), (m) => m.vicesAniv, null, 'vicesAniv'],
+    ['Mais batalhas de trio', 'Batalhas de trio disputadas em aniversários.', 'mais vitórias', (m) => m.batalhasTrioDisp > 0, por((m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos, (m) => m.aproveitBatalhasTrio), (m) => m.batalhasTrioDisp, (m) => plural(m.batalhasTrioGanhos, 'vitória', 'vitórias'), 'batalhasTrioDisp'],
+    ['Vitórias em batalhas', 'Batalhas de trio vencidas sobre disputadas.', 'mais batalhas', (m) => m.batalhasTrioDisp > 0, por((m) => m.aproveitBatalhasTrio, (m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos), (m) => pct(m.aproveitBatalhasTrio), de('batalhasTrioGanhos', 'batalhasTrioDisp'), 'batalhasTrioGanhos', vit],
+    ['Rounds de trio vencidos', 'Rounds de trio vencidos sobre disputados, até a edição de 9 anos.', 'mais rounds', (m) => m.roundsTrioDisp > 0, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), de('roundsTrioGanhos', 'roundsTrioDisp')],
+    ['Rounds individuais vencidos', 'Rounds individuais vencidos sobre disputados, até a edição de 9 anos.', 'mais rounds', (m) => m.roundsIndDisp > 0, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), de('roundsIndGanhos', 'roundsIndDisp')]
   ];
   const abas = $('#fama-abas'), corpo = $('#fama-corpo');
   abas.innerHTML = R.map(([n], i) => `<button type="button" role="tab" id="fama-${i}" aria-controls="fama-corpo">${n}</button>`).join('');
   setasEmGrupo(abas, 'button');
   function mostrar(i, acao) {
-    const [, sub, filtro, ord, val, extra = () => ''] = R[i], [p, ...resto] = MCS.filter(filtro).sort(ord).slice(0, 10);
+    const [, sub, criterio, filtro, ord, val, det, k10, txt = () => ''] = R[i], todos = MCS.filter(filtro).sort(ord).slice(0, 10), [p, ...resto] = todos;
+    const num = (m) => parseFloat(val(m)), max = num(p), empate = resto.length && val(resto[0]) === val(p);
+    const selo = (m) => k10 ? selo10(m.d10[k10], txt(m.d10[k10])) : '';
     $$('button', abas).forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
     corpo.setAttribute('aria-labelledby', 'fama-' + i);
-    corpo.innerHTML = `<p class="fama-topo">${sub} Números até a edição de 9 anos.</p>
-      <div class="primeiro"><a class="mc" href="#mc-${p.slug}">${arvore(p, { ansioso: acao, grande: true, nivel: 'lenda' + (nivel(p).includes('dez') ? ' dez' : ''), classe: 'ouro' })}<span class="primeiro-linha"><span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span><span style="text-align:right"><span class="valor">${val(p)}</span>${extra(p)}</span></span></a></div>
-      <ol class="fama-lista" start="2">${resto.map((m, k) => `<li class="mini"><a href="#mc-${m.slug}"><span class="pos num">${k + 2}</span>${retrato(m)}<strong>${esc(m.nome)}</strong><span class="v">${val(m)}${extra(m)}</span>${I.prox}</a></li>`).join('')}</ol>`;
+    corpo.innerHTML = `<div class="fama-topo"><p>${sub} Desempate: ${criterio}.</p>${k10 ? legenda10() : ''}</div>
+      <a class="primeiro" href="#mc-${p.slug}"><span class="primeiro-arte">${arvore(p, { ansioso: acao, grande: true, nivel: 'lenda', classe: 'ouro' })}</span>
+        <span class="primeiro-pe"><span><span class="primeiro-pos">${empate ? 'Na frente no desempate' : 'Na frente'}</span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span>
+          <span class="primeiro-valor num"><b>${val(p)}</b>${det ? `<small>${det(p)}</small>` : ''}${selo(p)}</span></span></a>
+      <ol class="fama-lista num ${det ? 'com-det' : ''} ${k10 ? '' : 'sem-selo'}" start="2">${resto.map((m, k) => `<li class="mini"><a href="#mc-${m.slug}"><span class="pos">${k + 2}</span>${retrato(m)}<span class="quem"><strong>${esc(m.nome)}</strong><span>${UF[m.estado]}</span></span><span class="trilho" aria-hidden="true"><i style="--v:${num(m) / max}"></i></span><b>${val(m)}</b>${det ? `<small>${det(m)}</small>` : ''}${k10 ? `<span class="novo">${selo10(m.d10[k10])}</span>` : ''}${I.prox}</a></li>`).join('')}</ol>`;
+    if (acao) { corpo.classList.remove('troca'); void corpo.offsetWidth; corpo.classList.add('troca'); }
     if (acao && matchMedia('(max-width: 960px)').matches) { const b = $('#fama-' + i); abas.scrollTo({ left: b.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' }); }
   }
   abas.onclick = (e) => { const b = e.target.closest('button'); if (b) mostrar(+b.id.slice(5), true); };
@@ -194,18 +202,19 @@ const Comparar = (() => {
   const cs = (k) => (m) => (m.cardStats || {})[k];
   const soma = (t, f) => t.mcs.reduce((a, m) => a + (f(m) || 0), 0);
   function linhas(A, B) {
-    const L = [['Participações', (m) => m.participacoesAniv], ['Títulos de aniversário', (m) => m.titulosAniv], ['Finais', (m) => m.finaisAniv], ['Batalhas de trio vencidas', (m) => m.batalhasTrioGanhos], ['Aproveitamento em batalhas', 'batalhasTrioGanhos', 'batalhasTrioDisp'], ['Rounds de trio vencidos', (m) => m.roundsTrioGanhos], ['Aproveitamento em rounds de trio', 'roundsTrioGanhos', 'roundsTrioDisp'], ['Rounds individuais vencidos', (m) => m.roundsIndGanhos], ['Aproveitamento individual', 'roundsIndGanhos', 'roundsIndDisp'], ['Participações na semanal', cs('participacoesGerais')], ['Títulos na semanal', cs('campeaoBDA')]];
-    return L.map(([n, f, d]) => {
+    const L = [['Participações', (m) => m.participacoesAniv, '', 'participacoesAniv'], ['Títulos de aniversário', (m) => m.titulosAniv, '', 'titulosAniv'], ['Finais', (m) => m.finaisAniv, '', 'finaisAniv'], ['Batalhas de trio vencidas', (m) => m.batalhasTrioGanhos, '', 'batalhasTrioGanhos'], ['Aproveitamento em batalhas', 'batalhasTrioGanhos', 'batalhasTrioDisp'], ['Rounds de trio vencidos', (m) => m.roundsTrioGanhos], ['Aproveitamento em rounds de trio', 'roundsTrioGanhos', 'roundsTrioDisp'], ['Rounds individuais vencidos', (m) => m.roundsIndGanhos], ['Aproveitamento individual', 'roundsIndGanhos', 'roundsIndDisp'], ['Participações na semanal', cs('participacoesGerais')], ['Títulos na semanal', cs('campeaoBDA')]];
+    return L.map(([n, f, d, k]) => {
+      const novo = [A, B].map((x) => k ? selo10(x.mcs ? soma(x, (m) => m.d10[k]) : x.d10[k]) : '');
       const v = [A, B].map((x) => d ? (x.mcs ? taxa(...somaTrio(x, f, d)) : taxa(x[f], x[d])) : x.mcs ? soma(x, f) : f(x) || 0);
       const mx = d ? 1 : Math.max(1, ...v), t = (x) => d ? pct(x) : x;
-      return `<div class="duelo"><b class="${v[0] >= v[1] && v[0] ? 'vence' : ''}">${t(v[0])}</b><span>${n}</span><b class="${v[1] >= v[0] && v[1] ? 'vence' : ''}">${t(v[1])}</b><div aria-hidden="true"><i style="--v:${(v[0] || 0) / mx}"></i><i style="--v:${(v[1] || 0) / mx}"></i></div></div>`;
+      return `<div class="duelo"><b class="${v[0] >= v[1] && v[0] ? 'vence' : ''}">${t(v[0])}${novo[0]}</b><span>${n}</span><b class="${v[1] >= v[0] && v[1] ? 'vence' : ''}">${novo[1]}${t(v[1])}</b><div aria-hidden="true"><i style="--v:${(v[0] || 0) / mx}"></i><i style="--v:${(v[1] || 0) / mx}"></i></div></div>`;
     }).join('');
   }
   const lado = (x, i) => x ? `<div class="lado ${'ab'[i]} ${x.mcs ? 'trio-lado' : ''}">${arvore(x, { ansioso: true, grande: true })}<strong>${esc(nome(x))}</strong>${x.mcs ? '' : `<a class="link" href="#mc-${x.slug}">Abrir ficha</a>`}<button type="button" class="btn escolhe" data-lado="${i}">Trocar</button></div>`
     : `<button type="button" class="lado-vazio" data-lado="${i}">Escolher ${i ? 'o segundo' : 'o primeiro'} ${modo === 'mc' ? 'MC' : 'trio'}</button>`;
   function pintar(semLink) {
     const [A, B] = par;
-    cx.innerHTML = lado(A, 0) + (A && B ? `<div class="duelos num">${linhas(A, B)}</div>` : `<p class="cara-dica">Os números aparecem aqui quando os dois lados estiverem escolhidos.</p>`) + lado(B, 1);
+    cx.innerHTML = lado(A, 0) + (A && B ? `<div class="duelos num">${linhas(A, B)}${legenda10(true)}</div>` : `<p class="cara-dica">Os números aparecem aqui quando os dois lados estiverem escolhidos.</p>`) + lado(B, 1);
     $$('button', modos).forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === modo));
     $('#comparar-link').hidden = !(A && B);
     if (!semLink && A && B) history.replaceState(null, '', `#comparar=${chave(A)},${chave(B)}`);

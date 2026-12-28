@@ -22,7 +22,7 @@ Se o endereço mudar, troque `bda-10-anos-v2` nas tags `canonical` e `og:` das t
 | `js/imagem.js` | Imagens para compartilhar (canvas) e arrastar com toque |
 | `css/base.css` | Tokens de cor, tipo, espaço e movimento, e os componentes comuns |
 | `docs/DESIGN.md` | As decisões de design e as regras para mexer |
-| `docs/pos-evento.md` | Estatísticas que a edição de 10 anos muda, esperando revisão |
+| `docs/pos-evento.md` | Como a BDA 10 Anos entra nas estatísticas e o que ainda falta |
 
 Topo, barra do celular e rodapé se repetem nas três páginas HTML: ao mudar um, mude nos três.
 

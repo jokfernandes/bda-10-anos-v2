@@ -15,7 +15,7 @@
   --moldura-ouro: linear-gradient(160deg, #fff3c4, #d4af37 38%, #8a6a12 72%, #e6c860);
   --moldura-rua: linear-gradient(160deg, #dfe4ea, #8b939c 45%, #b87333);
   --moldura-estreia: #7db4ee; --estreia-text: #a5cbf6; --rua-text: #cfd6dd;
-  --chart-1: #8fcf9b; --chart-2: #f1ede3; --chart-3: #e98f4b; --trilho: rgba(203, 230, 208, .14);
+  --chart-1: #8fcf9b; --chart-2: #f1ede3; --chart-3: #e98f4b; --trilho: rgba(203, 230, 208, .14); --n10: #f0a869; --n10-ink: #2a1303;
   --copa: #3f8f5b; --raiz: #b1531f; --grao: .1;
   --hero: #0b1c13;
   --vidro: rgba(18, 36, 26, .9); --vidro-solido: #14271c;
@@ -42,7 +42,7 @@
   --cobre: #c8641f; --cobre-text: #9a4412;
   --ouro: #b88a14; --ouro-text: #775700; --ouro-ink: #fffaf0;
   --moldura-estreia: #3f82c9; --estreia-text: #22609f; --rua-text: #4d565f;
-  --chart-1: #2f8a52; --chart-2: #12241a; --chart-3: #c8641f; --trilho: rgba(18, 50, 30, .13);
+  --chart-1: #2f8a52; --chart-2: #12241a; --chart-3: #c8641f; --trilho: rgba(18, 50, 30, .13); --n10: #a3440f; --n10-ink: #fff;
   --copa: #8fd0a0; --raiz: #f0a869; --grao: .05;
   --hero: #dcebd9;
   --vidro: rgba(255, 255, 255, .92); --vidro-solido: #ffffff;
@@ -166,6 +166,12 @@ kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border-
 .trilho { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--trilho); overflow: hidden; }
 .trilho i { display: block; height: 100%; width: 100%; background: var(--accent-text); transform-origin: left; transform: scaleX(var(--v, 0)); border-radius: 3px; }
 
+/* o que é novo da BDA 10 Anos: placa em brasa, com o mesmo corte dos selos */
+.n10 { display: inline-block; vertical-align: middle; margin-inline: 7px; padding: 0 9px 0 8px; background: var(--n10); color: var(--n10-ink); font: 700 14px/21px var(--texto); letter-spacing: 0; white-space: nowrap; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.legenda10 { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 21px; color: var(--text-2); } .legenda10 .n10 { margin-left: 0; flex: none; }
+.grade-num dd { white-space: nowrap; } .grade-num .n10 { margin: 0 0 0 4px; vertical-align: 12px; }
+.medida-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
+
 /* ---------- Diálogos ---------- */
 dialog { border: 0; padding: 0; color: var(--text); background: var(--bg); max-width: none; max-height: none; }
 dialog::backdrop { background: var(--cortina); }
@@ -201,7 +207,7 @@ dialog::backdrop { background: var(--cortina); }
 .ficha-barra div { display: flex; }
 .ficha h2 { font-size: clamp(48px, 7vw, 76px); margin-bottom: 8px; }
 .ficha .estado { color: var(--text-2); margin-bottom: var(--e4); }
-.ficha-lado .arvore.lenda { margin-top: 13%; }
+.ficha-lado .arvore.lenda { margin-top: 13%; } .ficha-lado .arvore.dez { margin-bottom: 12%; }
 .ficha-lado { display: flex; flex-direction: column; gap: var(--e4); }
 .ficha-lado .btn { width: 100%; }
 .ficha h3 { font-size: 25px; margin: var(--e6) 0 var(--e3); }

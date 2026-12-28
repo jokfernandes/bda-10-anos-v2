@@ -31,6 +31,12 @@ ok(new Set(E.chave.oitavas.flatMap((j) => j.slice(0, 2))).size === 16, 'as oitav
 F.slice(1).forEach((f, i) => E.chave[f].forEach((j, k) => { const v = [0, 1].map((s) => E.chave[F[i]][k * 2 + s][0]); ok(v.includes(j[0]) && v.includes(j[1]), `${f} ${k + 1} não bate com a fase anterior`); }));
 ok(E.chave.final[0][0] === E.campeao && E.chave.final[0][1] === E.vice, 'campeão ou vice não bate com a final');
 
+// soma da BDA 10 Anos: sai da chave, não mexe em dados.js e não soma duas vezes
+const S = vm.runInContext('somarEvento(somarEvento(JSON.parse(JSON.stringify(DATA)), EVENTO), EVENTO)', cx), novos = S.flatMap((t) => t.mcs), total = (k) => novos.reduce((a, m) => a + m.d10[k], 0);
+ok(total('participacoesAniv') === 48 && total('titulosAniv') === 3 && total('vicesAniv') === 3 && total('finaisAniv') === 6, 'soma da BDA 10 Anos com total errado');
+ok(total('batalhasTrioGanhos') === 45 && total('batalhasTrioDisp') === 90, '15 batalhas dão 45 vitórias e 90 participações individuais');
+novos.forEach((m, i) => { if (E.somarNoSite) ok(m.titulosAniv === (mcs[i].titulosAniv || 0) + m.d10.titulosAniv, m.nome + ': título somado errado'); ok(m.finaisAniv === m.titulosAniv + m.vicesAniv, m.nome + ': finais não fecham depois da soma'); });
+
 for (const p of ['index.html', 'tierlist.html', 'batalha.html']) {
   const h = ler(p), ids = [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   ok(new Set(ids).size === ids.length, p + ': id repetido');

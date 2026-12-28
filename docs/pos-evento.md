@@ -1,15 +1,19 @@
-# Estatísticas depois da BDA 10 Anos
+# Estatísticas da BDA 10 Anos
 
-Nada desta lista foi aplicado em `js/dados.js`. É a conta do que a edição de 29/08/2026 muda, para o João revisar antes.
+**Aplicado no site em 27/12/2026**, a pedido do João: participações, títulos, vices, finais e batalhas de trio. Cada número novo leva o selo em brasa (`+1`) e uma legenda.
 
-Dá para calcular pela chave oficial: participações, títulos, vices, finais e batalhas de trio. **Rounds de trio e individuais não entram**, porque a chave só traz o placar da batalha, sem separar quem rimou cada round. Esses números precisam vir da planilha ou do CSV oficial.
+## Como funciona
 
-Outros pontos para decidir:
+- `js/dados.js` continua igual à planilha, até a edição de 9 anos.
+- `somarEvento()`, em `js/evento.js`, lê a chave oficial e soma o que é novo na hora de abrir o site.
+- **Quando a planilha já incluir a edição de 10 anos**, mude `EVENTO.somarNoSite` para `false`. O selo continua e nada é contado duas vezes.
 
-- Os 10 estreantes passam a ter histórico. Eles saem de `null` e a marca "Estreante" pode continuar como registro da edição.
+## O que falta
+
+- **Rounds de trio e individuais** seguem até a edição de 9 anos, e o site avisa. A chave traz o placar da batalha, não quem rimou cada round. Precisam vir da planilha ou do CSV oficial.
 - `campeaoAtual` está em Japa e Bask, campeões da edição de 9 anos. No site aparece como "Campeão BDA 9 Anos".
-- Jotapê foi MVP de novo. O campo `mvpLabel` só guarda um rótulo ("MVP BDA 7 Anos"); o de 10 anos vem de `js/evento.js`.
-- `maiorCampeaoAniversarios` está só em Neo. Com três títulos cada, Jotapê e Apollo empatam com ele.
+
+## Conferência, MC por MC
 
 | MC | Participações | Títulos | Vices | Finais | Batalhas de trio (ganhas/disputadas) |
 |---|---|---|---|---|---|

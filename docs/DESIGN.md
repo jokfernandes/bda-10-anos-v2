@@ -70,5 +70,7 @@ Rótulo em caixa alta acima de título, texto em degradê, pílula em texto para
 ## Regras de dado que aparecem no design
 
 - Pódio do trio: melhor no centro, segundo à esquerda, terceiro à direita.
+- O que é novo da BDA 10 Anos leva um selo em brasa (`.n10`, "+1") ao lado do total já somado, sempre com a legenda por perto. Ouro continua só para conquista.
+- Hall da Fama: abas, líder e lista na mesma grade; painéis com topo e base iguais; números, selos e setas em colunas fixas.
 - 0 de 0 aparece como "sem disputa", nunca como 0%.
 - As estatísticas dizem até qual edição vão.
