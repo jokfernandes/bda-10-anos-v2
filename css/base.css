@@ -171,7 +171,6 @@ kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border-
 .legenda10 { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 21px; color: var(--text-2); } .legenda10 .n10 { margin-left: 0; flex: none; }
 .medida-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .medida-nome .n10 { margin: 0; }
 .grade-num dd { white-space: nowrap; } .grade-num .n10 { margin: 0 0 0 4px; vertical-align: 12px; }
-.medida-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
 
 /* ---------- Diálogos ---------- */
 dialog { border: 0; padding: 0; color: var(--text); background: var(--bg); max-width: none; max-height: none; }
