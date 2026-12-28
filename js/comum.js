@@ -27,6 +27,7 @@ const I = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   ant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   prox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  baixo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   elo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   baixar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
@@ -94,7 +95,46 @@ function marcasDe(m) {
   if (m.estreante) o.push(['estreia', 'Estreante']);
   return o;
 }
-const marcas = (m, max = 9) => { const o = marcasDe(m).slice(0, max); return o.length ? `<ul class="marcas">${o.map(([c, t]) => `<li class="m-${c}"><i class="losango" aria-hidden="true"></i>${esc(t)}</li>`).join('')}</ul>` : ''; };
+const marcas = (m, max = 9, de = 0) => { const o = marcasDe(m).slice(de, max); return o.length ? `<ul class="marcas">${o.map(([c, t]) => `<li class="m-${c}"><i class="losango" aria-hidden="true"></i>${esc(t)}</li>`).join('')}</ul>` : ''; };
+
+/* Nível da moldura. "dez" = venceu a BDA 10 Anos (copa e raiz); "lenda" = título de aniversário ou MVP (copa). */
+const nivel = (x) => x.mcs ? (DATA.indexOf(x) === EVENTO.campeao ? 'lenda dez' : '') : x.iTrio === EVENTO.campeao ? 'lenda dez' : lendario(x) ? 'lenda' : '';
+function arvore(x, op = {}) {
+  const n = op.nivel ?? nivel(x);
+  return `<span class="arvore ${n}">${n ? '<i class="copa brilha"></i>' : ''}${retrato(x, op)}${n.includes('dez') ? '<i class="raiz brilha"></i>' : ''}</span>`;
+}
+
+/* ---------- Vídeo: capa, prévia muda ao passar o mouse e player no clique ---------- */
+const blocoVideo = (m) => m.videoUrl || m.videoId ? `<button class="video" type="button" data-video="${m.slug}" aria-label="Assistir ao round de destaque de ${esc(m.nome)}">${m.videoId ? `<img src="https://i.ytimg.com/vi/${m.videoId}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${I.play}Round de destaque</span></button>` : '';
+function tocarVideo(btn) {
+  const m = mcPorSlug(btn.dataset.video), cx = document.createElement('div'); cx.className = 'video';
+  $$('.video video').forEach((v) => v.pause());
+  if (m.videoUrl) {
+    cx.innerHTML = `<video controls playsinline autoplay src="${esc(m.videoUrl)}" aria-label="Round de ${esc(m.nome)}"></video>`;
+    $('video', cx).onerror = () => { cx.outerHTML = `<p class="nota">O vídeo não carregou.${m.videoId ? ` <a class="link" href="https://www.youtube.com/watch?v=${m.videoId}" target="_blank" rel="noopener">Assistir no YouTube</a>` : ' Tente de novo em alguns minutos.'}</p>`; };
+  } else cx.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${m.videoId}?autoplay=1&start=${m.videoStart || 0}" allow="autoplay; fullscreen" title="Round de ${esc(m.nome)}"></iframe>`;
+  btn.replaceWith(cx); const v = $('video', cx); if (v) v.focus();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-video]'); if (b) tocarVideo(b); });
+if (matchMedia('(hover: hover)').matches && !calmo()) {
+  let espera;
+  const tirar = (b) => { clearTimeout(espera); const v = $('.previa', b); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } };
+  document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest('[data-video]'); if (!b || b.contains(e.relatedTarget)) return;
+    const m = mcPorSlug(b.dataset.video); if (!m.videoUrl) return;
+    clearTimeout(espera); espera = setTimeout(() => { const v = document.createElement('video'); v.className = 'previa'; v.muted = v.loop = v.playsInline = true; v.src = m.videoUrl; v.onerror = () => v.remove(); $('span', b).before(v); v.play().catch(() => {}); }, 250);
+  });
+  document.addEventListener('mouseout', (e) => { const b = e.target.closest('[data-video]'); if (b && !b.contains(e.relatedTarget)) tirar(b); });
+}
+
+/* ---------- Ambientação ---------- */
+$$('.vagalumes').forEach((el) => {
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(1), n = innerWidth < 700 ? 12 : 24;
+  el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--x:${r(0, 100)}%;--w:${r(3, 7)}px;--dx:${r(-50, 50)}px;--d:${r(11, 22)}s;--a:-${r(0, 22)}s;--cor:var(--${i % 2 ? 'cobre' : 'accent-text'})"></i>`).join('');
+});
+/* nada anima fora da tela */
+const vigia = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('fora-da-tela', !e.isIntersecting)), { rootMargin: '80px' }) : null;
+if (vigia) $$('main > section').forEach((s) => vigia.observe(s));
 
 /* Como o trio foi nos 10 anos, lido da chave oficial. */
 function campanha(i) {
@@ -153,7 +193,7 @@ const Busca = (() => {
       achados = MCS.filter((m) => (!f || f[2](m)) && (!q || semAcento(m.nome).includes(q) || semAcento(UF[m.estado] || '').startsWith(q) || m.estado.toLowerCase() === q))
         .sort((a, b) => q ? semAcento(b.nome).startsWith(q) - semAcento(a.nome).startsWith(q) : 0);
     }
-    ul.innerHTML = achados.length ? achados.map((x, i) => `<li role="option" id="op-${i}" data-i="${i}" aria-selected="false">${retrato(x)}<div><b>${esc(x.mcs ? nomesTrio(x) : x.nome)}</b><span>${x.mcs ? esc(x.trio) : UF[x.estado]}</span></div><span>${x.mcs ? '' : esc((marcasDe(x)[0] || ['', ''])[1])}</span></li>`).join('')
+    ul.innerHTML = achados.length ? achados.map((x, i) => `<li role="option" class="mini" id="op-${i}" data-i="${i}" aria-selected="false">${retrato(x)}<div><b>${esc(x.mcs ? nomesTrio(x) : x.nome)}</b><span>${x.mcs ? esc(x.trio) : UF[x.estado]}</span></div><span>${x.mcs ? '' : esc((marcasDe(x)[0] || ['', ''])[1])}</span></li>`).join('')
       : '<li class="vazio" role="presentation">Nenhum nome bate com essa busca.<br><button type="button" class="btn" data-limpar>Limpar busca</button></li>';
     $('[role="status"]', d).textContent = plural(achados.length, 'resultado', 'resultados');
     marcar();
@@ -181,11 +221,10 @@ const Ficha = (() => {
     const cs = m.cardStats || {}, t = DATA[m.iTrio];
     const conq = [...(m.titulosUnicos || []).map((x) => x.replace(/^(\d+)x\s/, '$1 ')), cs.campeaoEstadual && plural(cs.campeaoEstadual, 'título estadual', 'títulos estaduais'), cs.campeaoNacional && plural(cs.campeaoNacional, 'título nacional', 'títulos nacionais'), m.maiorCampeaoAniversarios && 'Maior campeão de aniversários até a edição de 9 anos'].filter(Boolean);
     const numeros = (o) => `<dl class="grade-num num">${o.map(([k, v]) => `<div><dt>${k}</dt><dd>${v ?? 0}</dd></div>`).join('')}</dl>`;
-    const temVideo = m.videoUrl || m.videoId;
     return `<div class="ficha-barra"><p>${esc(t.trio)}</p><div>
         <button class="icone" type="button" data-vai="-1" aria-label="MC anterior">${I.ant}</button><button class="icone" type="button" data-vai="1" aria-label="Próximo MC">${I.prox}</button>
         <button class="icone" type="button" data-copia aria-label="Copiar link desta ficha">${I.elo}</button><button class="icone" type="button" data-fecha aria-label="Fechar ficha">${I.x}</button></div></div>
-      <div class="ficha-corpo"><div class="ficha-lado">${retrato(m, { alt: `Arte oficial de ${m.nome}`, grande: true, ansioso: true })}
+      <div class="ficha-corpo"><div class="ficha-lado">${arvore(m, { alt: `Arte oficial de ${m.nome}`, grande: true, ansioso: true })}${blocoVideo(m)}
         <a class="btn" href="index.html#comparar=${m.slug}" data-link>Comparar ${esc(m.nome)}</a>
         <a class="btn" href="index.html#trio-${m.iTrio + 1}" data-link>Ver o trio</a></div>
       <div><h2 id="ficha-nome" tabindex="-1">${esc(m.nome)}</h2><p class="estado">${UF[m.estado]}</p>${marcas(m)}
@@ -195,16 +234,7 @@ const Ficha = (() => {
         : `<h3>Aproveitamento</h3><div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, 'batalhas')}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, 'rounds')}${medida('Rounds individuais', m.roundsIndGanhos, m.roundsIndDisp, 'rounds')}</div>`}
         <h3>Na Aldeia semanal</h3><p>${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
         ${conq.length ? `<h3>Outras conquistas</h3><ul class="conquistas">${conq.map((c) => `<li><i class="losango" aria-hidden="true"></i>${esc(c)}</li>`).join('')}</ul>` : ''}
-        ${temVideo ? `<h3>Round de destaque</h3><button class="video" type="button" data-video aria-label="Assistir ao round de ${esc(m.nome)}">${m.videoId ? `<img src="https://i.ytimg.com/vi/${m.videoId}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${I.play}Assistir ao round</span></button>` : ''}
       </div></div>`;
-  }
-  function tocar(btn) {
-    const m = atual, cx = document.createElement('div'); cx.className = 'video';
-    if (m.videoUrl) {
-      cx.innerHTML = `<video controls playsinline autoplay src="${esc(m.videoUrl)}" aria-label="Round de ${esc(m.nome)}"></video>`;
-      $('video', cx).onerror = () => { cx.outerHTML = `<p class="nota">O vídeo não carregou.${m.videoId ? ` <a class="link" href="https://www.youtube.com/watch?v=${m.videoId}" target="_blank" rel="noopener">Assistir no YouTube</a>` : ' Tente de novo em alguns minutos.'}</p>`; };
-    } else cx.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${m.videoId}?autoplay=1&start=${m.videoStart || 0}" allow="autoplay; fullscreen" title="Round de ${esc(m.nome)}"></iframe>`;
-    btn.replaceWith(cx); const v = $('video', cx); if (v) v.focus();
   }
   function montar() {
     d = document.createElement('dialog'); d.className = 'folha ficha'; d.setAttribute('aria-labelledby', 'ficha-nome');
@@ -214,7 +244,6 @@ const Ficha = (() => {
       if (b.dataset.vai) passo(+b.dataset.vai);
       else if ('fecha' in b.dataset) d.close();
       else if ('copia' in b.dataset) copiar(location.href);
-      else if ('video' in b.dataset) tocar(b);
       else if ('link' in b.dataset) { indo = true; d.close(); }
     });
     d.addEventListener('keydown', (e) => { if (e.target.nodeName === 'VIDEO') return; if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });

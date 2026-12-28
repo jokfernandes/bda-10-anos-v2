@@ -69,7 +69,7 @@ const nomeDe = (x) => x.mcs ? nomesTrio(x) : x.nome;
   }
   function coroar(i) {
     const x = de(i), v = (j.venceu[i] || []).map(de);
-    telas.fim.innerHTML = `<div class="coroa ${modo === 'trio' ? 'de-trio' : ''}">${retrato(x, { grande: true, ansioso: true, classe: 'ouro' })}<div><p>Seu campeão</p><h2 tabindex="-1">${esc(nomeDe(x))}</h2>
+    telas.fim.innerHTML = `<div class="coroa ${modo === 'trio' ? 'de-trio' : ''}">${arvore(x, { grande: true, ansioso: true, classe: 'ouro', nivel: 'lenda' })}<div><p>Seu campeão</p><h2 tabindex="-1">${esc(nomeDe(x))}</h2>
       <p>Passou por ${plural(v.length, 'adversário', 'adversários')} até o título:</p><ol class="caminho">${v.map((o) => `<li>${retrato(o)}<span>${esc(nomeDe(o))}</span></li>`).join('')}</ol>
       <div class="acoes"><button type="button" class="btn principal" data-f="imagem">${I.baixar}Salvar imagem</button><button type="button" class="btn" data-f="novo">Jogar de novo</button><button type="button" class="btn liso" data-f="volta">${I.volta}Desfazer a final</button></div></div></div>`;
     mostra('fim'); $('h2', telas.fim).focus({ preventScroll: true }); scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' });

@@ -29,8 +29,6 @@
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 72px; --e9: 112px;
   --r-sm: 10px; --r-md: 16px; --r-card: 26px; --r-hero: 40px;
   --largura: 1240px; --margem: clamp(16px, 4vw, 40px);
-  /* a ponta das letras oficiais: vira a moldura de todo retrato */
-  --ponta: polygon(50% 0, 100% 11%, 100% 100%, 0 100%, 0 11%);
 
   --t-tap: 120ms; --t-fast: 180ms; --t-base: 260ms; --t-slow: 600ms;
   --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
@@ -58,7 +56,12 @@
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 40px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body { font: 400 16px/1.5 var(--texto); background: var(--bg); color: var(--text); min-height: 100dvh; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+/* a mata das artes oficiais, os dois halos e o granulado: fixos atrás de tudo */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: radial-gradient(60vmax 46vmax at 4% 0, color-mix(in srgb, var(--copa) 26%, transparent), transparent 70%), radial-gradient(60vmax 50vmax at 100% 100%, color-mix(in srgb, var(--raiz) 24%, transparent), transparent 70%); }
+body::after { background-image: var(--grao-img); opacity: var(--grao); }
+html { background: var(--bg); }
+body { font: 400 16px/1.5 var(--texto); color: var(--text); min-height: 100dvh; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 img, video, svg { display: block; max-width: 100%; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -82,8 +85,8 @@ h3 { font-size: 28px; }
 .secao-topo p { color: var(--text-2); max-width: 54ch; margin-top: var(--e3); }
 
 /* ---------- Topo ---------- */
-.topo { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color var(--t-fast) var(--ease-out); }
-.topo.rolou { border-color: var(--borda); }
+.topo { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid transparent; transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out); }
+.topo.rolou { background: var(--bg); border-color: var(--borda); }
 .topo-linha { display: flex; align-items: center; gap: var(--e5); height: 72px; }
 .marca { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 800 26px/1 var(--display); text-decoration: none; white-space: nowrap; }
 .marca i { width: 38px; height: 32px; background: var(--accent-text); -webkit-mask: url("../assets/marca/folha.webp") center / contain no-repeat; mask: url("../assets/marca/folha.webp") center / contain no-repeat; }
@@ -130,9 +133,21 @@ kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border-
 .campo select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%); background-position: calc(100% - 21px) 55%, calc(100% - 16px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 
 /* ---------- Retrato: a peça que assina o site ---------- */
-.retrato { display: block; position: relative; aspect-ratio: 4 / 5; padding: 1.5px; background: var(--borda-forte); clip-path: var(--ponta); }
-.retrato.trio { aspect-ratio: 5 / 4; }
-.retrato > img, .retrato > .iniciais { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; clip-path: var(--ponta); background: var(--surface); }
+/* A arte aparece inteira, com o nome gigante. Os cantos têm o corte diagonal das letras; --k é o tamanho do corte. */
+.retrato, .retrato > img, .retrato > .iniciais, .corte { clip-path: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.retrato { --k: 14px; display: block; position: relative; aspect-ratio: 960 / 769; padding: 1.5px; background: var(--borda-forte); }
+.retrato > img, .retrato > .iniciais { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: var(--surface); }
+/* miniaturas de lista: recorte no rosto */
+.mini .retrato, .retrato.mini { --k: 6px; aspect-ratio: 4 / 5; }
+
+/* Copa e raiz do emblema. A copa coroa quem tem título de aniversário ou MVP; a raiz é só de quem venceu a BDA 10 Anos. */
+.copa, .raiz { position: absolute; left: 50%; translate: -50% 0; pointer-events: none; overflow: hidden; background: var(--moldura-ouro); }
+.copa { bottom: calc(100% - 1px); width: 46%; aspect-ratio: 440 / 142; -webkit-mask: url("../assets/marca/copa.svg") center bottom / contain no-repeat; mask: url("../assets/marca/copa.svg") center bottom / contain no-repeat; }
+.raiz { top: calc(100% - 1px); width: 46%; aspect-ratio: 445 / 127; -webkit-mask: url("../assets/marca/raiz.svg") center top / contain no-repeat; mask: url("../assets/marca/raiz.svg") center top / contain no-repeat; }
+.arvore { position: relative; display: block; }
+/* o brilho que corre no ouro: uma faixa de luz que só se desloca */
+.brilha::before { content: ""; position: absolute; inset: 0 -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 252, 235, .95) 50%, transparent 58%); transform: translateX(-60%); }
+.rua.brilha::before { background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .8) 50%, transparent 58%); }
 .retrato .iniciais { display: grid; place-items: center; font: 800 44px/1 var(--display); color: var(--text-3); }
 .retrato.ouro { background: var(--moldura-ouro); padding: 3px; }
 .retrato.rua { background: var(--moldura-rua); padding: 2.5px; }
@@ -173,7 +188,6 @@ dialog::backdrop { background: var(--cortina); }
 .busca-filtros { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; flex: none; }
 .busca-lista { overflow: auto; padding: 0 8px 10px; flex: 1; }
 .busca-lista [role="option"] { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; padding: 6px 12px 6px 8px; border-radius: var(--r-md); cursor: pointer; }
-.busca-lista .retrato.trio { aspect-ratio: 4 / 5; }
 .busca-lista [role="option"] b { display: block; font: 800 22px/1.05 var(--display); }
 .busca-lista [role="option"] span { font-size: 14px; color: var(--text-2); }
 .busca-lista [aria-selected="true"] { background: var(--accent-soft); }
@@ -187,6 +201,7 @@ dialog::backdrop { background: var(--cortina); }
 .ficha-barra div { display: flex; }
 .ficha h2 { font-size: clamp(48px, 7vw, 76px); margin-bottom: 8px; }
 .ficha .estado { color: var(--text-2); margin-bottom: var(--e4); }
+.ficha-lado .arvore.lenda { margin-top: 13%; }
 .ficha-lado { display: flex; flex-direction: column; gap: var(--e4); }
 .ficha-lado .btn { width: 100%; }
 .ficha h3 { font-size: 25px; margin: var(--e6) 0 var(--e3); }
@@ -199,6 +214,8 @@ dialog::backdrop { background: var(--cortina); }
 .conquistas li { display: flex; align-items: baseline; gap: 10px; }
 .conquistas .losango { color: var(--ouro-text); translate: 0 1px; }
 .nota { font-size: 15px; color: var(--text-2); }
+.video > .previa { position: absolute; inset: 0; }
+.video:hover > span, .video:focus-visible > span { background: var(--accent); color: var(--accent-ink); }
 .video { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
 .video img, .video video, .video iframe { width: 100%; height: 100%; object-fit: cover; border: 0; }
 .video video { object-fit: contain; background: #000; }
@@ -206,10 +223,12 @@ dialog::backdrop { background: var(--cortina); }
 .video > span svg { width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .ficha .trilho i { animation: cresce var(--t-slow) var(--ease-out) backwards; }
-  /* o impacto dos lendários continua: a carta cai uma vez e o ouro pisca */
-  .ficha .retrato.ouro { animation: carta .5s var(--ease-spring); }
+  .ficha .arvore.lenda { animation: carta .5s var(--ease-spring); }
+  .brilha::before { animation: brilho 5.5s linear infinite; }
+  .fora-da-tela *, .fora-da-tela *::before, .fora-da-tela *::after { animation-play-state: paused !important; }
 }
 @keyframes cresce { from { transform: scaleX(0); } }
+@keyframes brilho { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
 @keyframes carta { from { opacity: 0; transform: translateY(-46px) rotate(-2.5deg) scale(1.05); } }
 
 /* aviso curto */
@@ -252,7 +271,7 @@ dialog::backdrop { background: var(--cortina); }
   .folha { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .ficha-corpo { grid-template-columns: 1fr; padding: var(--e4) var(--margem) var(--e7); gap: var(--e5); }
   .ficha-barra { padding-left: var(--margem); }
-  .ficha-lado .retrato { width: min(60vw, 280px); margin-inline: auto; }
+  .ficha-lado .arvore { width: min(84vw, 380px); margin-inline: auto; }
   .busca { width: 100vw; margin: 0; border-radius: 0 0 var(--r-card) var(--r-card); border-width: 0 0 1px; }
   .busca[open] { max-height: 82dvh; }
 }
@@ -260,3 +279,10 @@ dialog::backdrop { background: var(--cortina); }
 @media (prefers-reduced-transparency: reduce) { .barra { background: var(--vidro-solido) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .retrato { border: 1px solid; } .trilho { border: 1px solid; } .trilho i, .losango { forced-color-adjust: none; } }
+
+/* vaga-lumes: folha e brasa subindo, como as partículas da primeira versão */
+.vagalumes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.vagalumes i { position: absolute; bottom: -12px; left: var(--x); width: var(--w); height: calc(var(--w) * 1.35); background: var(--cor); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .vagalumes i { animation: sobe-luz var(--d) linear var(--a) infinite; } }
+@keyframes sobe-luz { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .75; } 80% { opacity: .4; } 100% { transform: translate(var(--dx), -640px); opacity: 0; } }
+:root[data-theme="light"] .vagalumes { opacity: .55; }

@@ -27,7 +27,9 @@ const Imagem = (() => {
     x.textBaseline = 'alphabetic';
     return [c, x];
   }
-  function ponta(x, l, t, w, h) { const k = h * .11; x.beginPath(); x.moveTo(l + w / 2, t); x.lineTo(l + w, t + k); x.lineTo(l + w, t + h); x.lineTo(l, t + h); x.lineTo(l, t + k); x.closePath(); }
+  function ponta(x, l, t, w, h) { const k = Math.min(w, h) * .05; x.beginPath(); [[k, 0], [w - k, 0], [w, k], [w, h - k], [w - k, h], [k, h], [0, h - k], [0, k]].forEach(([a, b], i) => i ? x.lineTo(l + a, t + b) : x.moveTo(l + a, t + b)); x.closePath(); }
+  /* copa do emblema em ouro, crescendo da borda de cima */
+  async function copa(x, cx, base, w) { const im = await carregar('assets/marca/copa.svg'); if (!im) return; const h = w * 142 / 440, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; const o = g.createLinearGradient(0, 0, w, h); ['#fff3c4', '#d4af37', '#8a6a12', '#e6c860'].forEach((k, i) => o.addColorStop(i / 3, k)); g.fillStyle = o; g.fillRect(0, 0, w, h); x.drawImage(c, cx - w / 2, base - h + 2); }
   function retratoEm(x, im, item, l, t, w, h, cor = C.linha, b = 2) {
     x.fillStyle = cor; ponta(x, l, t, w, h); x.fill();
     x.save(); ponta(x, l + b, t + b * 1.2, w - 2 * b, h - 2.2 * b); x.clip(); x.fillStyle = C.sup; x.fillRect(l, t, w, h);
@@ -97,18 +99,18 @@ const Imagem = (() => {
       jogo(m, l, y);
     }));
     const F = estado.final[0], cy = y0 + area / 2; jogo(F, M + 3 * passo, cy);
-    if (F.v != null) { const t = DATA[F.t[F.v]], w = 380, h = 330, l = W / 2 - w / 2; retratoEm(x, fs.get(t), t, l, cy - ch - 60 - h, w, h, C.ouro, 5); x.textAlign = 'center'; x.fillStyle = C.ouro; texto(x, 'Campeão', W / 2, cy + ch + 74, 400, 44); x.fillStyle = C.txt; texto(x, nomesTrio(t), W / 2, cy + ch + 130, 520, 56, 900); }
+    if (F.v != null) { const t = DATA[F.t[F.v]], w = 380, h = 304, l = W / 2 - w / 2; retratoEm(x, fs.get(t), t, l, cy - ch - 60 - h, w, h, C.ouro, 5); x.textAlign = 'center'; x.fillStyle = C.ouro; texto(x, 'Campeão', W / 2, cy + ch + 74, 400, 44); x.fillStyle = C.txt; texto(x, nomesTrio(t), W / 2, cy + ch + 130, 520, 56, 900); }
     rodape(x, W, H, M); return entregar(c, 'chave-bda-10.png');
   }
 
   async function campeao(item, vencidos) {
     await pronto();
     const fs = await carregarFotos([item, ...vencidos]);
-    const W = 1080, H = 1350, M = 64, [c, x] = tela(W, H), nome = item.mcs ? nomesTrio(item) : item.nome, w = item.mcs ? 900 : 690, h = item.mcs ? 730 : 830;
-    retratoEm(x, fs.get(item), item, (W - w) / 2, 56, w, h, C.ouro, 8);
-    x.textAlign = 'center'; x.fillStyle = C.txt; texto(x, nome, W / 2, 56 + h + 122, W - 2 * M, 136, 900);
-    x.fillStyle = C.txt2; x.font = `500 32px ${T}`; x.fillText(`Meu campeão, com ${plural(vencidos.length, 'vitória', 'vitórias')}`, W / 2, 56 + h + 176);
-    const n = Math.min(6, vencidos.length), iw = 124; vencidos.slice(-n).forEach((v, i) => { const l = W / 2 - (n * (iw + 14) - 14) / 2 + i * (iw + 14), t = 56 + h + 206; retratoEm(x, fs.get(v), v, l, t, iw, 146); });
+    const W = 1080, H = 1350, M = 64, [c, x] = tela(W, H), nome = item.mcs ? nomesTrio(item) : item.nome, w = 900, h = 721;
+    const T0 = 214; await copa(x, W / 2, T0, 460); retratoEm(x, fs.get(item), item, (W - w) / 2, T0, w, h, C.ouro, 8);
+    x.textAlign = 'center'; x.fillStyle = C.txt; texto(x, nome, W / 2, T0 + h + 104, W - 2 * M, 118, 900);
+    x.fillStyle = C.txt2; x.font = `500 32px ${T}`; x.fillText(`Meu campeão, com ${plural(vencidos.length, 'vitória', 'vitórias')}`, W / 2, T0 + h + 150);
+    const n = Math.min(6, vencidos.length), iw = 124; vencidos.slice(-n).forEach((v, i) => { const l = W / 2 - (n * (iw + 14) - 14) / 2 + i * (iw + 14), t = T0 + h + 178; retratoEm(x, fs.get(v), v, l, t, iw, 130); });
     rodape(x, W, H, 48); return entregar(c, 'meu-campeao-bda-10.png');
   }
   /* cuida do botão: estado ocupado, aviso no fim e erro com saída */

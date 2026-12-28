@@ -13,13 +13,59 @@
   $('#ab-titulo').textContent = hoje ? 'É hoje: 16 trios disputam o título dos 10 anos' : '16 trios, 48 MCs e um título em jogo';
   $('#ab-texto').textContent = `${hoje ? 'A partir de agora' : dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}, no Vale do Anhangabaú. Conheça os MCs, compare os números e monte a chave do seu jeito.`;
   $('#ab-chave').textContent = 'Montar a chave'; $('#ab-chave').href = 'batalha.html#chave';
-  $('#ab-imagem').innerHTML = '<img class="emblema" src="assets/marca/emblema.webp" width="480" height="580" alt="Emblema da BDA 10 Anos: um X com copa de folhas e raízes">';
+  $('#ab-imagem').innerHTML = '<img class="emblema viva" src="assets/marca/emblema.webp" width="480" height="580" alt="Emblema da BDA 10 Anos: um X com copa de folhas e raízes">';
 })();
+
+/* ---------- Carta do MC ----------
+   Fechada mostra arte, nome e selo. Aberta revela números e vídeo no próprio lugar; a ficha completa fica a um toque. */
+function carta(m, { aberta = false, link = false, linha = '', ansioso = false } = {}) {
+  const n = nivel(m), ms = marcasDe(m), tipo = n ? 'ouro' : m.seletivaRua ? 'rua' : m.estreante ? 'estreia' : '';
+  const topo = `<span class="carta-foto"><img src="${esc(foto(m, !link))}" alt="" width="960" height="769" decoding="async" ${ansioso ? '' : 'loading="lazy"'} data-iniciais="${esc(m.nome.slice(0, 2))}" data-r2="${esc(m.fotoUrl)}">${n ? '<span class="foil"></span>' : ''}</span>
+    ${ms[0] ? `<span class="placa m-${ms[0][0]} ${n ? 'brilha' : ''}"><i class="losango"></i>${esc(ms[0][1])}</span>` : ''}
+    <span class="carta-nome"><strong>${esc(m.nome)}</strong><span>${linha || UF[m.estado]}</span></span>`;
+  const enfeite = n ? `<i class="aura"></i><i class="copa brilha"></i>${n.includes('dez') ? '<i class="raiz brilha"></i>' : ''}` : '';
+  if (link) return `<a class="carta ${n} ${tipo}" href="#mc-${m.slug}">${enfeite}<span class="carta-moldura corte"><span class="carta-miolo corte">${topo}<span class="carta-dica">Abrir ficha${I.prox}</span></span></span></a>`;
+  const cs = m.cardStats || {}, conq = [...(m.titulosUnicos || []).map((x) => x.replace(/^(\d+)x\s/, '$1 ')), cs.campeaoEstadual && plural(cs.campeaoEstadual, 'estadual', 'estaduais'), cs.campeaoNacional && plural(cs.campeaoNacional, 'nacional', 'nacionais')].filter(Boolean);
+  const id = 'dentro-' + m.slug;
+  return `<article class="carta ${n} ${tipo} ${aberta ? 'aberta' : ''}" data-mc="${m.slug}">${enfeite}<div class="carta-moldura corte ${tipo && tipo !== 'estreia' ? 'brilha ' + tipo : ''}"><div class="carta-miolo corte">
+    <button type="button" class="carta-abre" aria-expanded="${aberta}" aria-controls="${id}">${topo}<span class="carta-dica"><span>${aberta ? 'Fechar números' : 'Ver números e vídeo'}</span><i>${I.baixo}</i></span></button>
+    <div class="carta-dentro" id="${id}" ${aberta ? '' : 'inert'}><div><div class="carta-corpo">
+      ${ms.length > 1 ? marcas(m, 9, 1) : ''}${conq.length ? `<p class="carta-conq">Também tem ${esc(lista(conq))}.</p>` : ''}
+      <dl class="grade-num num">${[['Participações', m.participacoesAniv], ['Títulos', m.titulosAniv], ['Vices', m.vicesAniv], ['Finais', m.finaisAniv]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v ?? 0}</dd></div>`).join('')}</dl>
+      ${m.estreante ? '<p class="nota">Estreou na edição de 10 anos, então ainda não tem histórico de rounds.</p>' : `<div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, '')}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, '')}${medida('Individuais', m.roundsIndGanhos, m.roundsIndDisp, '')}</div>`}
+      <p class="nota">Aniversários até o de 9 anos. Na Aldeia semanal: ${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
+      ${blocoVideo(m)}<a class="btn" href="#mc-${m.slug}">Ficha completa</a></div></div></div></div></div></article>`;
+}
+function virar(el, abrir = !el.classList.contains('aberta'), festa = true) {
+  const b = $('.carta-abre', el), dentro = $('.carta-dentro', el);
+  if (abrir === el.classList.contains('aberta')) return;
+  el.classList.toggle('aberta', abrir); b.setAttribute('aria-expanded', abrir); dentro.inert = !abrir;
+  $('.carta-dica span', el).textContent = abrir ? 'Fechar números' : 'Ver números e vídeo';
+  if (!abrir) { $$('video', el).forEach((v) => v.pause()); return; }
+  if (!festa || calmo()) return;
+  el.classList.remove('impacto'); void el.offsetWidth; el.classList.add('impacto');
+  setTimeout(() => el.classList.remove('impacto'), 1000);
+  if (!el.classList.contains('lenda')) return;
+  /* faíscas no impacto dos lendários */
+  const f = document.createElement('span'); f.className = 'faiscas'; f.setAttribute('aria-hidden', 'true');
+  f.innerHTML = Array.from({ length: 18 }, (_, i) => { const a = Math.PI * 2 * i / 18 + Math.random() * .3, r = 190 + Math.random() * 170; return `<i style="--fx:${(Math.cos(a) * r * 1.2).toFixed()}px;--fy:${(Math.sin(a) * r).toFixed()}px;--fw:${(8 + Math.random() * 9).toFixed()}px"></i>`; }).join('');
+  el.append(f); setTimeout(() => f.remove(), 950);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('.carta-abre'); if (b) { virar(b.closest('.carta')); Trios.conferir(); } });
+/* inclinação e reflexo que seguem o mouse */
+if (matchMedia('(hover: hover)').matches && !calmo()) {
+  let quadro = 0;
+  document.addEventListener('pointermove', (e) => {
+    const f = e.target.closest && e.target.closest('.carta-foto'); if (!f || quadro) return;
+    quadro = requestAnimationFrame(() => { quadro = 0; const c = f.closest('.carta'), r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add('no-mouse'); c.style.setProperty('--gx', ((x - .5) * 9).toFixed(2) + 'deg'); c.style.setProperty('--gy', ((.5 - y) * 9).toFixed(2) + 'deg'); c.style.setProperty('--luz', (x * 100 - 50).toFixed(1) + '%'); });
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => { const f = e.target.closest && e.target.closest('.carta-foto'); if (f && !f.contains(e.relatedTarget)) { cancelAnimationFrame(quadro); quadro = 0; f.closest('.carta').classList.remove('no-mouse'); } });
+}
 
 /* ---------- Trios ---------- */
 const Trios = (() => {
   const abas = $('#trios-lista'), palco = $('#palco');
-  let atual = 0;
+  let atual = 0, abertos = false;
   abas.innerHTML = DATA.map((t, i) => `<button type="button" role="tab" id="aba-${i}" aria-controls="palco" data-i="${i}"><span class="num">${i + 1}</span><img src="${esc(foto(t))}" alt="" loading="lazy" width="960" height="769"><span>${esc(nomesTrio(t))}</span>${i === EVENTO.campeao ? '<i class="losango m-ouro" aria-hidden="true"></i><b class="so-leitor">, campeão</b>' : ''}</button>`).join('');
   setasEmGrupo(abas, 'button');
   abas.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mostrar(+b.dataset.i, true); });
@@ -51,9 +97,9 @@ const Trios = (() => {
     const aberto = $('details', palco) && $('details', palco).open;
     $$('button', abas).forEach((x, k) => { x.setAttribute('aria-selected', k === i); x.tabIndex = k === i ? 0 : -1; });
     palco.setAttribute('aria-labelledby', 'aba-' + i);
-    palco.innerHTML = `<div class="palco-topo"><div><h3>${esc(nomesTrio(t))}</h3><p class="${c.campeao ? 'campeao' : ''}"><b>${c.titulo}.</b> ${esc(c.texto)}</p></div>
-        <div class="palco-passo"><button class="icone" type="button" data-p="-1" aria-label="Trio anterior">${I.ant}</button><button class="icone" type="button" data-p="1" aria-label="Próximo trio">${I.prox}</button></div></div>
-      <div class="podio">${ms.map((m) => `<a class="mc" href="#mc-${m.slug}">${retrato(m, { ansioso: porAcao })}<span class="mc-texto"><strong>${esc(m.nome)}</strong><span class="uf">${UF[m.estado]}</span>${marcas(m, 2)}</span></a>`).join('')}</div>
+    palco.innerHTML = `<div class="cena" aria-hidden="true"><img src="${esc(foto(t))}" alt="" width="960" height="769"></div><div class="palco-topo"><div><h3>${esc(nomesTrio(t))}</h3><p class="${c.campeao ? 'campeao' : ''}"><b>${c.titulo}.</b> ${esc(c.texto)}</p></div>
+        <div class="palco-passo"><button type="button" class="btn" data-todos aria-pressed="${abertos}">${abertos ? 'Fechar os três' : 'Abrir os três'}</button><button class="icone" type="button" data-p="-1" aria-label="Trio anterior">${I.ant}</button><button class="icone" type="button" data-p="1" aria-label="Próximo trio">${I.prox}</button></div></div>
+      <div class="podio">${ms.map((m) => carta(m, { aberta: abertos, ansioso: porAcao })).join('')}</div>
       ${b[1] ? `<div class="palco-medidas">${medida('Batalhas de trio', ...b, 'somadas')}${medida('Rounds de trio', ...r, 'somados')}${medida('Rounds individuais', ...n, 'somados')}</div>${selo ? `<p class="selo"><i class="losango" aria-hidden="true"></i>${selo}</p>` : ''}
       <details class="radar" ${aberto ? 'open' : ''}><summary>Radar e placar do trio</summary><div class="radar-grade">${radar(ms)}${placar(ms)}</div></details>`
       : '<p class="palco-medidas nota" style="display:block">Os três estrearam na edição de 10 anos, então ainda não há histórico de batalhas para somar.</p>'}`;
@@ -63,10 +109,24 @@ const Trios = (() => {
       history.replaceState(null, '', '#trio-' + (i + 1));
     }
   }
-  palco.addEventListener('click', (e) => { const p = e.target.closest('[data-p]'); if (!p) return; mostrar((atual + +p.dataset.p + 16) % 16, true); $(`[data-p="${p.dataset.p}"]`, palco).focus(); });
+  function conferir() { const cs = $$('.carta', palco); abertos = cs.every((c) => c.classList.contains('aberta')); const b = $('[data-todos]', palco); b.textContent = abertos ? 'Fechar os três' : 'Abrir os três'; b.setAttribute('aria-pressed', abertos); }
+  palco.addEventListener('click', (e) => {
+    if (e.target.closest('[data-todos]')) { const v = !abertos; $$('.carta', palco).forEach((c, i) => setTimeout(() => { virar(c, v); if (i === 2) conferir(); }, calmo() ? 0 : i * 110)); return; }
+    const p = e.target.closest('[data-p]'); if (!p) return; mostrar((atual + +p.dataset.p + 16) % 16, true); $(`[data-p="${p.dataset.p}"]`, palco).focus(); });
   mostrar(EVENTO.campeao);
   abas.scrollLeft = $('#aba-' + EVENTO.campeao).offsetLeft - 24;
-  return { mostrar, get atual() { return atual; } };
+  return { mostrar, conferir, get atual() { return atual; } };
+})();
+
+/* ---------- Duas formas de ver a mesma turma ---------- */
+const Elenco = (() => {
+  const sub = { trios: 'O destaque de cada trio fica no centro. Toque em uma carta para revelar os números e o vídeo.', mcs: 'Filtre, ordene e toque em uma carta para abrir a ficha.' };
+  function ver(v) {
+    $('#v-trios').hidden = v !== 'trios'; $('#v-mcs').hidden = v !== 'mcs'; $('#elenco-sub').textContent = sub[v];
+    $$('#elenco-modo button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
+  }
+  $('#elenco-modo').onclick = (e) => { const b = e.target.closest('button'); if (b) { ver(b.dataset.v); history.replaceState(null, '', b.dataset.v === 'mcs' ? '#mcs' : '#trios'); } };
+  ver('trios'); return { ver };
 })();
 
 /* ---------- Os 48 MCs ---------- */
@@ -80,9 +140,9 @@ const Trios = (() => {
     const [f, fmt] = O[ordem.value];
     let l = MCS.filter((m) => (!tag || T[tag](m)) && (!uf.value || m.estado === uf.value));
     if (ordem.value === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome)); else if (f) l.sort((a, b) => (f(b) ?? -1) - (f(a) ?? -1));
-    const corte = !tudo && !tag && !uf.value && l.length > 18, n = l.length;
-    if (corte) l = l.slice(0, 18);
-    grade.innerHTML = l.map((m) => `<li><a class="mc" href="#mc-${m.slug}">${retrato(m)}<strong>${esc(m.nome)}</strong><span class="uf">${f ? fmt(f(m)) : UF[m.estado]}</span>${f ? '' : marcas(m, 1)}</a></li>`).join('') || '<li class="vazio" style="grid-column:1/-1">Nenhum MC com esses filtros.<br><button type="button" class="btn" id="elenco-limpa">Limpar filtros</button></li>';
+    const corte = !tudo && !tag && !uf.value && l.length > 16, n = l.length;
+    if (corte) l = l.slice(0, 16);
+    grade.innerHTML = l.map((m) => `<li>${carta(m, { link: true, linha: f ? fmt(f(m)) : '' })}</li>`).join('') || '<li class="vazio" style="grid-column:1/-1">Nenhum MC com esses filtros.<br><button type="button" class="btn" id="elenco-limpa">Limpar filtros</button></li>';
     mais.parentNode.hidden = !corte;
     $('#elenco-status').textContent = plural(n, 'MC encontrado', 'MCs encontrados');
     $$('button', tags).forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tag));
@@ -90,7 +150,7 @@ const Trios = (() => {
   tags.onclick = (e) => { const b = e.target.closest('button'); if (b) { tag = tag === b.dataset.t ? '' : b.dataset.t; pintar(); } };
   uf.onchange = ordem.onchange = pintar;
   grade.addEventListener('click', (e) => { if (e.target.id === 'elenco-limpa') { tag = ''; uf.value = ''; pintar(); uf.focus(); } });
-  mais.onclick = () => { tudo = true; pintar(); $$('a', grade)[18].focus(); };
+  mais.onclick = () => { tudo = true; pintar(); $$('a', grade)[16].focus(); };
   pintar();
 })();
 
@@ -117,8 +177,8 @@ const Trios = (() => {
     $$('button', abas).forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
     corpo.setAttribute('aria-labelledby', 'fama-' + i);
     corpo.innerHTML = `<p class="fama-topo">${sub} Números até a edição de 9 anos.</p>
-      <div class="primeiro"><a class="mc" href="#mc-${p.slug}">${retrato(p, { ansioso: acao, grande: true })}<span class="primeiro-linha"><span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span><span style="text-align:right"><span class="valor">${val(p)}</span>${extra(p)}</span></span></a></div>
-      <ol class="fama-lista" start="2">${resto.map((m, k) => `<li><a href="#mc-${m.slug}"><span class="pos num">${k + 2}</span>${retrato(m)}<strong>${esc(m.nome)}</strong><span class="v">${val(m)}${extra(m)}</span></a></li>`).join('')}</ol>`;
+      <div class="primeiro"><a class="mc" href="#mc-${p.slug}">${arvore(p, { ansioso: acao, grande: true, nivel: 'lenda' + (nivel(p).includes('dez') ? ' dez' : ''), classe: 'ouro' })}<span class="primeiro-linha"><span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span><span style="text-align:right"><span class="valor">${val(p)}</span>${extra(p)}</span></span></a></div>
+      <ol class="fama-lista" start="2">${resto.map((m, k) => `<li class="mini"><a href="#mc-${m.slug}"><span class="pos num">${k + 2}</span>${retrato(m)}<strong>${esc(m.nome)}</strong><span class="v">${val(m)}${extra(m)}</span>${I.prox}</a></li>`).join('')}</ol>`;
     if (acao && matchMedia('(max-width: 960px)').matches) { const b = $('#fama-' + i); abas.scrollTo({ left: b.offsetLeft - 24, behavior: calmo() ? 'auto' : 'smooth' }); }
   }
   abas.onclick = (e) => { const b = e.target.closest('button'); if (b) mostrar(+b.id.slice(5), true); };
@@ -141,7 +201,7 @@ const Comparar = (() => {
       return `<div class="duelo"><b class="${v[0] >= v[1] && v[0] ? 'vence' : ''}">${t(v[0])}</b><span>${n}</span><b class="${v[1] >= v[0] && v[1] ? 'vence' : ''}">${t(v[1])}</b><div aria-hidden="true"><i style="--v:${(v[0] || 0) / mx}"></i><i style="--v:${(v[1] || 0) / mx}"></i></div></div>`;
     }).join('');
   }
-  const lado = (x, i) => x ? `<div class="lado ${'ab'[i]} ${x.mcs ? 'trio-lado' : ''}">${x.mcs ? retrato(x, { ansioso: true }) : `<a class="mc" href="#mc-${x.slug}" aria-label="Abrir ficha de ${esc(x.nome)}">${retrato(x, { ansioso: true })}</a>`}<strong>${esc(nome(x))}</strong><button type="button" class="btn escolhe" data-lado="${i}">Trocar</button></div>`
+  const lado = (x, i) => x ? `<div class="lado ${'ab'[i]} ${x.mcs ? 'trio-lado' : ''}">${arvore(x, { ansioso: true, grande: true })}<strong>${esc(nome(x))}</strong>${x.mcs ? '' : `<a class="link" href="#mc-${x.slug}">Abrir ficha</a>`}<button type="button" class="btn escolhe" data-lado="${i}">Trocar</button></div>`
     : `<button type="button" class="lado-vazio" data-lado="${i}">Escolher ${i ? 'o segundo' : 'o primeiro'} ${modo === 'mc' ? 'MC' : 'trio'}</button>`;
   function pintar(semLink) {
     const [A, B] = par;
@@ -177,7 +237,9 @@ const Comparar = (() => {
 function rota() {
   const h = decodeURIComponent(location.hash.slice(1));
   let alvo = null;
-  if (/^trio-\d+$/.test(h) && DATA[h.slice(5) - 1]) { Trios.mostrar(h.slice(5) - 1); alvo = 'trios'; }
+  if (/^trio-\d+$/.test(h) && DATA[h.slice(5) - 1]) { Elenco.ver('trios'); Trios.mostrar(h.slice(5) - 1); alvo = 'trios'; }
+  else if (h === 'mcs') { Elenco.ver('mcs'); alvo = 'trios'; }
+  else if (h === 'trios') Elenco.ver('trios');
   else if (h.startsWith('comparar=')) { Comparar.abrir(h.slice(9)); alvo = 'comparar'; }
   if (alvo) requestAnimationFrame(() => document.getElementById(alvo).scrollIntoView());
   if (h.startsWith('mc-')) rotaMC();
@@ -189,14 +251,14 @@ document.addEventListener('click', (e) => { const a = e.target.closest('a[href^=
 /* menu acompanha a seção que está na tela */
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) $$('.topo nav a, .barra a').forEach((a) => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }), { rootMargin: '-45% 0px -50%' });
-  $$('#inicio, #trios, #mcs, #fama, #comparar, #jogar').forEach((s) => io.observe(s));
+  $$('#inicio, #trios, #fama, #comparar, #jogar').forEach((s) => io.observe(s));
 }
 
 /* ---------- Apresentação em tela cheia ---------- */
 (function apresentacao() {
   const d = $('#apresenta'), cx = $('.apresenta-palco', d), barra = $('.trilho i', d), pausa = $('[data-pausa]', d);
   let i = 0, vez = 0, tempo = 0, parado = false, raf = 0, antes = 0;
-  const cel = () => matchMedia('(max-width: 640px)').matches, dura = () => cel() ? 4500 : 10000;
+  const cel = () => matchMedia('(max-width: 720px)').matches, dura = () => cel() ? 4500 : 10000;
   function pintar() {
     const ms = podio(DATA[i].mcs);
     $('h2', d).textContent = nomesTrio(DATA[i]);

@@ -36,6 +36,7 @@ Topo, barra do celular e rodapé se repetem nas três páginas HTML: ao mudar um
 
 - `index.html#mc-neo` abre a ficha do MC
 - `index.html#trio-8` abre o trio
+- `index.html#mcs` abre a lista dos 48
 - `index.html#comparar=neo,kant` ou `#comparar=8,16` abre a comparação
 - `batalha.html#oficial` abre a chave oficial
 - `index.html?data=2026-08-20` mostra a abertura como era antes do evento, e `?data=2026-08-29` como no dia
