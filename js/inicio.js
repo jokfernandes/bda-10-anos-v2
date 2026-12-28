@@ -32,8 +32,8 @@ function carta(m, { aberta = false, link = false, linha = '', ansioso = false } 
     <div class="carta-dentro" id="${id}" ${aberta ? '' : 'inert'}><div><div class="carta-corpo">
       ${ms.length > 1 ? marcas(m, 9, 1) : ''}${conq.length ? `<p class="carta-conq">Também tem ${esc(lista(conq))}.</p>` : ''}
       ${quatro(m)}
-      <div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, '', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, '')}${medida('Individuais', m.roundsIndGanhos, m.roundsIndDisp, '')}</div>
-      ${legenda10(true)}
+      <div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, '', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, '', seloRounds(m.d10.roundsTrioGanhos, m.d10.roundsTrioDisp))}${medida('Individuais', m.roundsIndGanhos, m.roundsIndDisp, '', seloRounds(m.d10.roundsIndGanhos, m.d10.roundsIndDisp))}</div>
+      ${legenda10()}
       <p class="nota">Na Aldeia semanal: ${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
       ${blocoVideo(m)}<a class="btn" href="#mc-${m.slug}">Ficha completa</a></div></div></div></div></div></article>`;
 }
@@ -102,8 +102,8 @@ const Trios = (() => {
     palco.innerHTML = `<div class="cena" aria-hidden="true"><img src="${esc(foto(t))}" alt="" width="960" height="769"></div><div class="palco-topo"><div><h3>${esc(nomesTrio(t))}</h3><p class="${c.campeao ? 'campeao' : ''}"><b>${c.titulo}.</b> ${esc(c.texto)}</p></div>
         <div class="palco-passo"><button type="button" class="btn" data-todos aria-pressed="${abertos}">${abertos ? 'Fechar os três' : 'Abrir os três'}</button><button class="icone" type="button" data-p="-1" aria-label="Trio anterior">${I.ant}</button><button class="icone" type="button" data-p="1" aria-label="Próximo trio">${I.prox}</button></div></div>
       <div class="podio">${ms.map((m) => carta(m, { aberta: abertos, ansioso: porAcao })).join('')}</div>
-      <div class="palco-medidas">${medida('Batalhas de trio', ...b, 'somadas', seloBatalhas(soma10('batalhasTrioGanhos'), soma10('batalhasTrioDisp')))}${medida('Rounds de trio', ...r, 'somados')}${medida('Rounds individuais', ...n, 'somados')}</div>
-      <div class="palco-pe">${selo ? `<p class="selo"><i class="losango" aria-hidden="true"></i>${selo}</p>` : ''}${legenda10(true)}</div>
+      <div class="palco-medidas">${medida('Batalhas de trio', ...b, 'somadas', seloBatalhas(soma10('batalhasTrioGanhos'), soma10('batalhasTrioDisp')))}${medida('Rounds de trio', ...r, 'somados', seloRounds(soma10('roundsTrioGanhos'), soma10('roundsTrioDisp')))}${medida('Rounds individuais', ...n, 'somados', seloRounds(soma10('roundsIndGanhos'), soma10('roundsIndDisp')))}</div>
+      <div class="palco-pe">${selo ? `<p class="selo"><i class="losango" aria-hidden="true"></i>${selo}</p>` : ''}${legenda10()}</div>
       <details class="radar" ${aberto ? 'open' : ''}><summary>Radar e placar do trio</summary><div class="radar-grade">${radar(ms)}${placar(ms)}</div></details>`;
     if (porAcao) {
       palco.classList.remove('troca'); void palco.offsetWidth; palco.classList.add('troca');
@@ -169,8 +169,8 @@ const Elenco = (() => {
     ['Mais vices', 'Finais de aniversário sem o título.', 'mais finais', (m) => m.vicesAniv > 0, por((m) => m.vicesAniv, (m) => m.finaisAniv, (m) => m.titulosAniv), (m) => m.vicesAniv, null, 'vicesAniv'],
     ['Mais batalhas de trio', 'Batalhas de trio disputadas em aniversários.', 'mais vitórias', (m) => m.batalhasTrioDisp > 0, por((m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos, (m) => m.aproveitBatalhasTrio), (m) => m.batalhasTrioDisp, (m) => plural(m.batalhasTrioGanhos, 'vitória', 'vitórias'), 'batalhasTrioDisp'],
     ['Vitórias em batalhas', 'Batalhas de trio vencidas sobre disputadas.', 'mais batalhas', (m) => m.batalhasTrioDisp > 0, por((m) => m.aproveitBatalhasTrio, (m) => m.batalhasTrioDisp, (m) => m.batalhasTrioGanhos), (m) => pct(m.aproveitBatalhasTrio), de('batalhasTrioGanhos', 'batalhasTrioDisp'), 'batalhasTrioGanhos', vit],
-    ['Rounds de trio vencidos', 'Rounds de trio vencidos sobre disputados, até a edição de 9 anos.', 'mais rounds', (m) => m.roundsTrioDisp > 0, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), de('roundsTrioGanhos', 'roundsTrioDisp')],
-    ['Rounds individuais vencidos', 'Rounds individuais vencidos sobre disputados, até a edição de 9 anos.', 'mais rounds', (m) => m.roundsIndDisp > 0, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), de('roundsIndGanhos', 'roundsIndDisp')]
+    ['Rounds de trio vencidos', 'Rounds de trio vencidos sobre disputados.', 'mais rounds', (m) => m.roundsTrioDisp > 0, por((m) => m.aproveitTrio, (m) => m.roundsTrioDisp, (m) => m.roundsTrioGanhos), (m) => pct(m.aproveitTrio), de('roundsTrioGanhos', 'roundsTrioDisp'), 'roundsTrioGanhos', vit],
+    ['Rounds individuais vencidos', 'Rounds individuais vencidos sobre disputados.', 'mais rounds', (m) => m.roundsIndDisp > 0, por((m) => m.aproveitInd, (m) => m.roundsIndDisp, (m) => m.roundsIndGanhos), (m) => pct(m.aproveitInd), de('roundsIndGanhos', 'roundsIndDisp'), 'roundsIndGanhos', vit]
   ];
   const abas = $('#fama-abas'), corpo = $('#fama-corpo');
   abas.innerHTML = R.map(([n], i) => `<button type="button" role="tab" id="fama-${i}" aria-controls="fama-corpo">${n}</button>`).join('');
@@ -183,7 +183,7 @@ const Elenco = (() => {
     corpo.setAttribute('aria-labelledby', 'fama-' + i);
     corpo.innerHTML = `<div class="fama-topo"><p>${sub} Desempate: ${criterio}.</p>${k10 ? legenda10() : ''}</div>
       <a class="primeiro" href="#mc-${p.slug}"><span class="primeiro-arte">${arvore(p, { ansioso: acao, grande: true, nivel: 'lenda', classe: 'ouro' })}</span>
-        <span class="primeiro-pe"><span><span class="primeiro-pos">${empate ? 'Na frente no desempate' : 'Na frente'}</span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span>
+        <span class="primeiro-pe"><span><span class="primeiro-pos">${empate ? (ord(p, resto[0]) ? 'Na frente no desempate' : `Empate com ${esc(resto[0].nome)}`) : 'Na frente'}</span><strong>${esc(p.nome)}</strong><span class="uf">${UF[p.estado]}</span></span>
           <span class="primeiro-valor num"><b>${val(p)}</b>${det ? `<small>${det(p)}</small>` : ''}${selo(p)}</span></span></a>
       <ol class="fama-lista num ${det ? 'com-det' : ''} ${k10 ? '' : 'sem-selo'}" start="2">${resto.map((m, k) => `<li class="mini"><a href="#mc-${m.slug}"><span class="pos">${k + 2}</span>${retrato(m)}<span class="quem"><strong>${esc(m.nome)}</strong><span>${UF[m.estado]}</span></span><span class="trilho" aria-hidden="true"><i style="--v:${num(m) / max}"></i></span><b>${val(m)}</b>${det ? `<small>${det(m)}</small>` : ''}${k10 ? `<span class="novo">${selo10(m.d10[k10])}</span>` : ''}${I.prox}</a></li>`).join('')}</ol>`;
     if (acao) { corpo.classList.remove('troca'); void corpo.offsetWidth; corpo.classList.add('troca'); }
@@ -202,7 +202,7 @@ const Comparar = (() => {
   const cs = (k) => (m) => (m.cardStats || {})[k];
   const soma = (t, f) => t.mcs.reduce((a, m) => a + (f(m) || 0), 0);
   function linhas(A, B) {
-    const L = [['Participações', (m) => m.participacoesAniv, '', 'participacoesAniv'], ['Títulos de aniversário', (m) => m.titulosAniv, '', 'titulosAniv'], ['Finais', (m) => m.finaisAniv, '', 'finaisAniv'], ['Batalhas de trio vencidas', (m) => m.batalhasTrioGanhos, '', 'batalhasTrioGanhos'], ['Aproveitamento em batalhas', 'batalhasTrioGanhos', 'batalhasTrioDisp'], ['Rounds de trio vencidos', (m) => m.roundsTrioGanhos], ['Aproveitamento em rounds de trio', 'roundsTrioGanhos', 'roundsTrioDisp'], ['Rounds individuais vencidos', (m) => m.roundsIndGanhos], ['Aproveitamento individual', 'roundsIndGanhos', 'roundsIndDisp'], ['Participações na semanal', cs('participacoesGerais')], ['Títulos na semanal', cs('campeaoBDA')]];
+    const L = [['Participações', (m) => m.participacoesAniv, '', 'participacoesAniv'], ['Títulos de aniversário', (m) => m.titulosAniv, '', 'titulosAniv'], ['Finais', (m) => m.finaisAniv, '', 'finaisAniv'], ['Batalhas de trio vencidas', (m) => m.batalhasTrioGanhos, '', 'batalhasTrioGanhos'], ['Aproveitamento em batalhas', 'batalhasTrioGanhos', 'batalhasTrioDisp'], ['Rounds de trio vencidos', (m) => m.roundsTrioGanhos, '', 'roundsTrioGanhos'], ['Aproveitamento em rounds de trio', 'roundsTrioGanhos', 'roundsTrioDisp'], ['Rounds individuais vencidos', (m) => m.roundsIndGanhos, '', 'roundsIndGanhos'], ['Aproveitamento individual', 'roundsIndGanhos', 'roundsIndDisp'], ['Participações na semanal', cs('participacoesGerais')], ['Títulos na semanal', cs('campeaoBDA')]];
     return L.map(([n, f, d, k]) => {
       const novo = [A, B].map((x) => k ? selo10(x.mcs ? soma(x, (m) => m.d10[k]) : x.d10[k]) : '');
       const v = [A, B].map((x) => d ? (x.mcs ? taxa(...somaTrio(x, f, d)) : taxa(x[f], x[d])) : x.mcs ? soma(x, f) : f(x) || 0);
@@ -214,7 +214,7 @@ const Comparar = (() => {
     : `<button type="button" class="lado-vazio" data-lado="${i}">Escolher ${i ? 'o segundo' : 'o primeiro'} ${modo === 'mc' ? 'MC' : 'trio'}</button>`;
   function pintar(semLink) {
     const [A, B] = par;
-    cx.innerHTML = lado(A, 0) + (A && B ? `<div class="duelos num">${linhas(A, B)}${legenda10(true)}</div>` : `<p class="cara-dica">Os números aparecem aqui quando os dois lados estiverem escolhidos.</p>`) + lado(B, 1);
+    cx.innerHTML = lado(A, 0) + (A && B ? `<div class="duelos num">${linhas(A, B)}${legenda10()}</div>` : `<p class="cara-dica">Os números aparecem aqui quando os dois lados estiverem escolhidos.</p>`) + lado(B, 1);
     $$('button', modos).forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === modo));
     $('#comparar-link').hidden = !(A && B);
     if (!semLink && A && B) history.replaceState(null, '', `#comparar=${chave(A)},${chave(B)}`);

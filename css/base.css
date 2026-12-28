@@ -169,6 +169,7 @@ kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border-
 /* o que é novo da BDA 10 Anos: placa em brasa, com o mesmo corte dos selos */
 .n10 { display: inline-block; vertical-align: middle; margin-inline: 7px; padding: 0 9px 0 8px; background: var(--n10); color: var(--n10-ink); font: 700 14px/21px var(--texto); letter-spacing: 0; white-space: nowrap; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
 .legenda10 { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 21px; color: var(--text-2); } .legenda10 .n10 { margin-left: 0; flex: none; }
+.medida-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .medida-nome .n10 { margin: 0; }
 .grade-num dd { white-space: nowrap; } .grade-num .n10 { margin: 0 0 0 4px; vertical-align: 12px; }
 .medida-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
 

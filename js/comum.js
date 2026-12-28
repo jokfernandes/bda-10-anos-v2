@@ -83,10 +83,11 @@ function somaTrio(t, g, d) {
 }
 /* Selo do que é novo: "+1" em brasa. Quem usa leitor de tela ouve "mais 1 na BDA 10 Anos". */
 const selo10 = (n, txt = '') => n ? `<span class="n10" title="Aconteceu na BDA 10 Anos"><span aria-hidden="true">+${n}${txt}</span><span class="so-leitor">, sendo mais ${n}${txt} na BDA 10 Anos</span></span>` : '';
-const legenda10 = (rounds) => `<p class="legenda10"><span class="n10" aria-hidden="true">+1</span><span>Aconteceu na BDA 10 Anos e já está somado.${rounds ? ' Os rounds ainda vão até a edição de 9 anos.' : ''}</span></p>`;
+const legenda10 = () => `<p class="legenda10"><span class="n10" aria-hidden="true">+1</span><span>Aconteceu na BDA 10 Anos e já está somado.</span></p>`;
 const quatro = (m) => `<dl class="grade-num num">${[['Participações', 'participacoesAniv'], ['Títulos', 'titulosAniv'], ['Vices', 'vicesAniv'], ['Finais', 'finaisAniv']].map(([n, k]) => `<div><dt>${n}</dt><dd>${m[k]}${selo10(m.d10[k])}</dd></div>`).join('')}</dl>`;
 /* batalhas: "+4 vitórias em 4", ou "+1 batalha" para quem não venceu nenhuma */
-const seloBatalhas = (g, d) => g ? selo10(g, `${g === 1 ? ' vitória' : ' vitórias'} em ${d}`) : selo10(d, d === 1 ? ' batalha' : ' batalhas');
+const seloVit = (g, d, um) => g ? selo10(g, `${g === 1 ? ' vitória' : ' vitórias'} em ${d}`) : selo10(d, ` ${um}${d === 1 ? '' : 's'}`);
+const seloBatalhas = (g, d) => seloVit(g, d, 'batalha'), seloRounds = (g, d) => seloVit(g, d, 'round');
 function medida(rotulo, g, d, unidade, selo = '') {
   const v = taxa(g, d);
   return `<div class="medida"><span class="medida-nome">${rotulo}${selo}</span><span>${v == null ? `<small>${d == null ? 'sem registro' : 'sem disputa'}</small>` : `<b>${pct(v)}</b><small class="num">${g} de ${d} ${unidade}</small>`}</span><div class="trilho" aria-hidden="true"><i style="--v:${v || 0}"></i></div></div>`;
@@ -236,8 +237,8 @@ const Ficha = (() => {
         <a class="btn" href="index.html#trio-${m.iTrio + 1}" data-link>Ver o trio</a></div>
       <div><h2 id="ficha-nome" tabindex="-1">${esc(m.nome)}</h2><p class="estado">${UF[m.estado]}</p>${marcas(m)}
         ${quatro(m)}
-        <div style="margin-top:14px">${legenda10(true)}</div>
-        <h3>Aproveitamento</h3><div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, 'batalhas', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, 'rounds')}${medida('Rounds individuais', m.roundsIndGanhos, m.roundsIndDisp, 'rounds')}</div>
+        <div style="margin-top:14px">${legenda10()}</div>
+        <h3>Aproveitamento</h3><div class="medidas">${medida('Batalhas de trio', m.batalhasTrioGanhos, m.batalhasTrioDisp, 'batalhas', seloBatalhas(m.d10.batalhasTrioGanhos, m.d10.batalhasTrioDisp))}${medida('Rounds de trio', m.roundsTrioGanhos, m.roundsTrioDisp, 'rounds', seloRounds(m.d10.roundsTrioGanhos, m.d10.roundsTrioDisp))}${medida('Rounds individuais', m.roundsIndGanhos, m.roundsIndDisp, 'rounds', seloRounds(m.d10.roundsIndGanhos, m.d10.roundsIndDisp))}</div>
         <h3>Na Aldeia semanal</h3><p>${plural(cs.participacoesGerais || 0, 'participação', 'participações')} e ${cs.campeaoBDA ? plural(cs.campeaoBDA, 'título', 'títulos') : 'nenhum título ainda'}.</p>
         ${conq.length ? `<h3>Outras conquistas</h3><ul class="conquistas">${conq.map((c) => `<li><i class="losango" aria-hidden="true"></i>${esc(c)}</li>`).join('')}</ul>` : ''}
       </div></div>`;

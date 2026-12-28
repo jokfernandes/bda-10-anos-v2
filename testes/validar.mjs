@@ -35,6 +35,14 @@ ok(E.chave.final[0][0] === E.campeao && E.chave.final[0][1] === E.vice, 'campeã
 const S = vm.runInContext('somarEvento(somarEvento(JSON.parse(JSON.stringify(DATA)), EVENTO), EVENTO)', cx), novos = S.flatMap((t) => t.mcs), total = (k) => novos.reduce((a, m) => a + m.d10[k], 0);
 ok(total('participacoesAniv') === 48 && total('titulosAniv') === 3 && total('vicesAniv') === 3 && total('finaisAniv') === 6, 'soma da BDA 10 Anos com total errado');
 ok(total('batalhasTrioGanhos') === 45 && total('batalhasTrioDisp') === 90, '15 batalhas dão 45 vitórias e 90 participações individuais');
+ok(total('roundsTrioGanhos') === 90 && total('roundsTrioDisp') === 180, '15 batalhas dão 30 rounds de trio, 3 MCs de cada lado');
+ok(total('roundsIndGanhos') === 28 && total('roundsIndDisp') === 56, 'a chave tem 28 rounds individuais');
+for (const f of F) E.chave[f].forEach(([v, p, rv, rp], k) => {
+  const x = E.x1[f][k], tem = (t, s) => D[t].mcs.some((m) => m.slug === s), gv = x.filter(([g]) => tem(v, g)).length;
+  ok(x.every(([g, q]) => (tem(v, g) && tem(p, q)) || (tem(p, g) && tem(v, q))), `${f} ${k + 1}: x1 com MC de fora da batalha`);
+  ok(x.length === rv + rp - 2 && rv - gv >= 0 && rp - (x.length - gv) >= 0, `${f} ${k + 1}: x1 não fecham com o placar`);
+});
+novos.forEach((m) => { for (const [g, d, a] of [['roundsTrioGanhos', 'roundsTrioDisp', 'aproveitTrio'], ['roundsIndGanhos', 'roundsIndDisp', 'aproveitInd']]) if (m[d]) ok(m[g] <= m[d] && Math.abs(m[g] / m[d] - m[a]) < 0.011, `${m.nome}: ${a} errado depois da soma`); });
 novos.forEach((m, i) => { if (E.somarNoSite) ok(m.titulosAniv === (mcs[i].titulosAniv || 0) + m.d10.titulosAniv, m.nome + ': título somado errado'); ok(m.finaisAniv === m.titulosAniv + m.vicesAniv, m.nome + ': finais não fecham depois da soma'); });
 
 for (const p of ['index.html', 'tierlist.html', 'batalha.html']) {
